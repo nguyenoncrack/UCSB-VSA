@@ -225,6 +225,25 @@ body.away .controls{width:auto}
  footer{flex-direction:row;align-items:center}
  footer .controls{width:auto}
 }
+
+#extras{max-width:530px;margin:0 0 22px;color:#fff3e2}
+#extras dl{display:grid;grid-template-columns:minmax(78px,26%) 1fr;margin:12px 0;font:clamp(15px,1.16vw,18px)/1.5 Georgia,serif}
+#extras :is(dt,dd){border-top:1px solid #efcdad38;margin:0;padding:10px 0}
+#extras dt{padding-right:12px;font:13px/1.6 Arial,sans-serif;color:#ffcb97}
+#extras a{display:inline-block;padding:0;color:#ffdbad;text-decoration:underline;text-underline-offset:4px}
+#extras a:hover{color:white}
+#extras :is(textarea,select,button){background:#17122d;color:#fff3dd;border:1px solid #f6c49499;border-radius:12px;font:16px Georgia;padding:12px 15px}
+#extras textarea{display:block;width:100%;resize:vertical;line-height:1.5}
+#extras select{width:100%}
+#extras button{background:#ffdbab;color:#200e28;margin:12px 16px 12px 0;border-radius:25px}
+#extras [role=status]{font:14px/1.5 Arial;color:#ffe6ca}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #about.chapter:has(#extras:not([hidden])) #story{padding:14px;background:#100a25ef;border-radius:14px}
+ #extras dt{font-size:12px}
+ #extras dl{font-size:14px}
+ #extras a{padding:5px 0}
+ #about.chapter:has(#extras:not([hidden])) #about-title{font-size:min(10.5vw,7svh)}
+}
 </style>
 </head>
 <body>
@@ -232,7 +251,7 @@ body.away .controls{width:auto}
 <main>
 <canvas aria-hidden="true"></canvas>
 <header>
-<a class="brand" href="./index.html"><span class="seal">✳</span>UCSB VSA</a>
+<a class="brand" href="#home"><span class="seal">✳</span>UCSB VSA</a>
 <button class="hanger" id="menu" aria-controls="links" aria-expanded="false"><span class="plank">Menu ☰</span></button>
 <nav id="links">
 <a class="hanger" href="#about"><span class="plank">About</span></a>
@@ -268,8 +287,9 @@ body.away .controls{width:auto}
     <div id="story" aria-live="polite">
       <p>At UCSB’s Vietnamese Student Association, we celebrate Tết together, pair new students with mentors, and bring our stories to the stage. Join us at a general meeting to meet the people behind it all.</p>
       <ul id="listings" hidden></ul>
-      <a class="about-action" href="https://www.ucsbvsa.com/contact-us.html"><span>Ask about joining</span> <b>↗</b></a>
-      <a id="board-link" hidden href="https://www.ucsbvsa.com/staff.html">Past boards ↗</a>
+      <div id="extras" hidden></div>
+      <a class="about-action" href="#contact"><span>Ask about joining</span> <b>↗</b></a>
+      <a id="board-link" hidden href="#boards">Past boards →</a>
     </div>
     <div id="related" hidden></div>
   </div>
@@ -1127,23 +1147,561 @@ const action=document.querySelector('.about-action');
 const actionLabel=action.querySelector('span');
 // The first field selects the existing animated setting for each chapter.
 const chapters={
- programs:['about','Programs','Get involved','Find a Big, show a high school student around campus, or spend a quarter learning how staff puts an event together. Choose a program to see where to start.','Meet the team','#staff',['ace','voice','internship','ace-pickup']],
- voice:['staff','V.O.I.C.E.','College outreach','For a high school student, even finding a lecture hall can be a first. The Vietnamese Outreach Initiative for College Education brings students from Orange County to UCSB for two days of campus life.','Explore the conference','voice.html',['programs','internship','contact']],
+ programs:['about','Programs','Get involved','Find a Big, show a high school student around campus, or learn how staff puts an event together. Choose a program to see where to start.','Meet the team','#staff',['ace','voice','internship','ace-pickup']],
+ voice:['staff','V.O.I.C.E.','College outreach','For a high school student, even finding a lecture hall can be a first. The Vietnamese Outreach Initiative for College Education brings students from Orange County to UCSB for two days of campus life.','Explore the conference','#conference',['programs','internship','contact']],
  internship:['staff','Internship','Student leadership','Shadow a staff member and follow an event from its first planning meeting to the day everyone arrives. If a particular role interests you, include it when you reach out.','Ask about interning','#contact',['staff','programs','voice']],
  'ace-pickup':['ace','ACE Pickup','Family reveal','Pickup is when you finally meet your Big or Little. Introduce yourself to the rest of your family, take your first photo together, and pick a time to hang out again.','Meet the ACE program','#ace',['photo-albums','retreats','contact']],
  events:['ace','Events','The VSA calendar','Follow the seasons from the lanterns of Trung Thu to graduation. These are recurring traditions. For this quarter’s dates and meeting locations, check with staff.','Ask about upcoming events','#contact',['mid-autumn','tet','retreats','black-april','graduation','virtual']],
- 'mid-autumn':['ace','Mid-Autumn','Tết Trung Thu','When the harvest moon rises, children carry lanterns through the streets. Look for the five-pointed star in our village scene, a nod to the handmade đèn ông sao.','Read about Trung Thu','mid-autumn-festival.html',['events','tet','photo-albums']],
- tet:['ace','Tết Week','Lunar New Year','A round of games, a meal with friends, and a red envelope for luck. VSA brings Vietnamese New Year traditions to campus for a week of celebrating together.','Explore Tết traditions','t7871t-week.html',['events','mid-autumn','contact']],
- retreats:['about','Retreats','Beyond campus','A retreat gives you a day or a weekend with people you might only see at meetings. Come with your ACE family or on your own. Ask staff about rides and what to pack.','Explore past retreats','retreats.html',['events','ace','contact']],
- 'black-april':['culture','Black April','Tháng Tư Đen · April 30, 1975','The fall of Sài Gòn marked the end of the Vietnam War. Each April, we remember the people who left their homes, the families separated by war, and the lives they rebuilt abroad.','Read the remembrance','black-april.html',['history','events','press']],
+ 'mid-autumn':['ace','Mid-Autumn','Tết Trung Thu','When the harvest moon rises, children carry lanterns through the streets. Look for the five-pointed star in our village scene, a nod to the handmade đèn ông sao.','Read about Trung Thu','#lanterns',['events','tet','photo-albums']],
+ tet:['ace','Tết Week','Lunar New Year','A round of games, a meal with friends, and a red envelope for luck. VSA brings Vietnamese New Year traditions to campus for a week of celebrating together.','Explore Tết traditions','#traditions',['events','mid-autumn','contact']],
+ retreats:['about','Retreats','Beyond campus','A retreat gives you a day or a weekend with people you might only see at meetings. Come with your ACE family or on your own. Ask staff about rides and what to pack.','Explore past retreats','#trips',['events','ace','contact']],
+ 'black-april':['culture','Black April','Tháng Tư Đen · April 30, 1975','The fall of Sài Gòn marked the end of the Vietnam War. Each April, we remember the people who left their homes, the families separated by war, and the lives they rebuilt abroad.','Read the remembrance','#remembrance',['history','events','press']],
  graduation:['staff','Graduation','Vietnamese Graduation','Celebrate the graduating class and the families, friends, and mentors who helped them get here. Graduating soon? Ask staff about participating or bringing guests.','Contact the team','#contact',['events','photo-albums','staff']],
- virtual:['about','Virtual Events','From the archive','When in-person gatherings paused during the pandemic, VSA members kept meeting online. Browse the original event flyers for a glimpse of club life from home.','View archived flyers','virtual.html',['events','photo-albums']],
- history:['about','Our History','UCSB VSA · Est. 1997','Many Vietnamese students entering American universities after 1975 were the first in their families to navigate college here. Students found one another on campus and began forming associations like ours.','Read the club history','history.html',['about','black-april','press']],
- 'photo-albums':['staff','Photo Albums','The photo archive','Looking for your first group picture? The club organizes its albums by academic year and quarter. Start with the year you joined, then choose fall, winter, or spring.','Browse the albums','photo-albums.html',['ace-pickup','culture-night','events']],
- press:['about','Press','In the news','Read campus coverage of Black April and a student perspective on the 19th Vietnamese Culture Night. For an interview or a question about a story, reach out to the team.','Read the coverage','press.html',['black-april','culture-night','contact']],
- contact:['staff','Contact Us','Connect with UCSB VSA','New to VSA? Ask when the next general meeting is. For a specific program, include its name so staff can direct your question. The club’s contact form asks for your name, email, and message.','Open contact form','contact-us.html',['staff','programs','events']]
+ virtual:['about','Virtual Events','From the archive','When in-person gatherings paused during the pandemic, VSA members kept meeting online. See how club life changed and watch a student film from that year.','Explore VSA online','#online',['events','photo-albums']],
+ history:['about','Our History','UCSB VSA · Est. 1997','Many Vietnamese students entering American universities after 1975 were the first in their families to navigate college here. Students found one another on campus and began forming associations like ours.','Read the club history','#timeline',['about','black-april','press']],
+ 'photo-albums':['staff','Photo Albums','The photo archive','Looking for your first group picture? The club organizes its albums by academic year and quarter. Start with the year you joined, then choose fall, winter, or spring.','Browse the albums','#albums',['ace-pickup','culture-night','events']],
+ press:['about','Press','In the news','Read campus coverage of Black April and a student perspective on the 19th Vietnamese Culture Night. For an interview or a question about a story, reach out to the team.','Read the coverage','#articles',['black-april','culture-night','contact']],
+ contact:['staff','Contact Us','Connect with UCSB VSA','New to VSA? Ask when the next general meeting is. For a specific program, include its name so staff can direct your question. You can draft a message here to share with staff on Instagram.','Write a message','#message',['staff','programs','events']]
 };
 const coreNames={about:'About',ace:'Anh Chị Em','pho-king':'Phở King','culture-night':'Culture Night',staff:'Staff'};
+const {boards,themes,photos,news}={
+ "boards": {
+  "2025–2026": [
+   "President: Benjamin Oh & Trinity Chau",
+   "Internal Vice President: Daphne Do",
+   "External Vice President: Andrian Le & Luke Nguyen",
+   "Secretary: Cassara Ly",
+   "Treasurer: Julia Peng",
+   "VCN Director: An Vu & Vy Le",
+   "Ace Chair: Kaylen Ngo",
+   "Philanthropy Chair: Kelly Nguyen & Jason Ma",
+   "Historian: Eric Huang & Jun Jeon",
+   "Activities Chairs: Jasmine Fang & Jonathan Nguyen",
+   "Public Relations Chair: Diana Lee & Valorie Nguyen",
+   "Academic Chair: Evan Pang",
+   "Cultural Education Chair: Teresa Nguyen",
+   "Interns: Sheena Nguyen, Sabrina Chu, Christine Duong, Wilson Dam, Madyson Tran, Chloe Ly"
+  ],
+  "2024–2025": [
+   "President: Brian Huynh & Diana Lee",
+   "Internal Vice President: Benjamin Oh",
+   "External Vice President: Kaylah Le & Vivian Nguyen",
+   "Secretary: Jasmine Fang",
+   "Treasurer: Jayden Yan",
+   "VCN Director: Emma Lai",
+   "Ace Chair: Cassara Ly",
+   "Philanthropy Chair: Amber Han & Jasmine Ho",
+   "Historian: Hien Huynh & Vinnie Fong",
+   "Activities Chairs: Michael Ma & Roy Trillana",
+   "Public Relations Chair: An Vu & Desiree Vu De Leon",
+   "Academic Chair: Steven Le",
+   "Cultural Education Chair: Trinity Chau",
+   "Interns: Daphne Do, Julia Peng, Luke Nguyen, Kaylen Ngo, Kaitlyn Yeow, Andrian Le"
+  ],
+  "2023–2024": [
+   "President: Evonne Tran & Kate Dang",
+   "Internal Vice President: Kaia Sam",
+   "External Vice President: Loanvy Dang & Connor Tran",
+   "Secretary: Sydney Pham",
+   "Treasurer: Kaylah Le",
+   "VCN Directors: Jenny Cao & Isabelle Luu",
+   "Ace Chair: Carly Ngo",
+   "Philanthropy Chair: Zenny Phan & Tyler Tran",
+   "Historian: Elliot Ly & Bobby Nguyen",
+   "Activities Chair: Johnny Campbell",
+   "Public Relations Chair: Diana Lee & Evelyn Tsang",
+   "Academic Chair: Vivian Nguyen",
+   "Cultural Education Chair: Sophia Tran",
+   "Interns: Benjamin Oh, Valentina Huynh, Roy Trillana, Du Duong, Khanh Ngo, Khoa Nguyen, Amber Han"
+  ],
+  "2022–2023": [
+   "President: Ashley Pham & Jenna Nguyen",
+   "Internal Vice President: Chi Tran",
+   "External Vice President: Tyler Vu & Maily Tran",
+   "Secretary: Kevynh Truong",
+   "Treasurer: Albert Pham",
+   "VCN Director: Evonne Tran",
+   "Ace Chair: Kate Dang",
+   "Philanthropy Chair: Toan Nguyen & Jenny Cao",
+   "Historian: Nathan Tjoa & Kenny Bui",
+   "Activities Chair: Jenna Ho & Jason Huynh",
+   "Public Relations Chair: Kymmie Phan",
+   "Academic Chair: Carly Ngo",
+   "Cultural Education Chair: Thuy Pham",
+   "Interns: Sydney Pham, Connor Tran, Tyler Tran, Kaia Sam, Loanvy Dang, Zenny Phan, Kaylah Le"
+  ],
+  "2021–2022": [
+   "President: Eric Bui & Melanie Le",
+   "Internal Vice President: Jonathan Vo",
+   "External Vice President: Jodie Nguyen & Vincent Pham",
+   "Secretary: Kaylie Nguyen",
+   "Treasurer: Tyler Truong",
+   "VCN Director: Jenny Ho",
+   "Ace Chair: Chi Tran",
+   "Philanthropy Chair: Maily Tran",
+   "Historian: Antony Vo & Martin Nguyen",
+   "Activities Chair: Ashley Pham & Jenna Nguyen",
+   "Public Relations Chair: Tyler Do",
+   "Academic Chair: Keynh Truong",
+   "Cultural Education Chair: Lilian Vo",
+   "Interns: Dewey Duong, Kenny Bui, Michelle Tran, Thuy Pham, Kate Dang & Toan Nguyen"
+  ],
+  "2020–2021": [
+   "President: Sophia Bui, Jennifer Vu",
+   "Internal Vice President: Melanie Le",
+   "External Vice President: Eric Bui, Anthony Vo",
+   "Secretary: Vincent Pham",
+   "Treasurer: May Nguyen",
+   "VCN Director: Thao-Vy Duong",
+   "Ace Chair: Jodie Nguyen",
+   "Philanthropy Chair: Hoa Doan",
+   "Historian: Khongor Chinbat",
+   "Activities Chair: Nam Nguyen, Kimberly Bui",
+   "Academic Chair: Homen Shum",
+   "Cultural Education Chair: Angie Duong",
+   "Webmaster: Tommy Nguyen",
+   "Interns: Chi Tran, Ashley Pham, Jenna Nguyen, Tyler Truong, Jonathan Vo, Tyler Do"
+  ],
+  "2019–2020": [
+   "President: Devin Ngo & Shannon Kelly Tong",
+   "Internal Vice President: Amanda Doan",
+   "External Vice President: Ethan Tran",
+   "Secretary: Jennifer Vu",
+   "Treasurer: Khongor Chinbat",
+   "VCN Director: Katie Bui",
+   "Philanthropy Chair: Sophia Bui",
+   "Historian: Henry Lam",
+   "Activities Chair: Steven Ho & Jolynn Dangtran",
+   "Public Relations Chair: Nhung Tran",
+   "Academic Chair: Amy Tran",
+   "Cultural Education Chair: Vickey Ho",
+   "Interns: Anthony Vo, Hoa Doan, May Nguyen, Melanie Le, Thao-Vy Duong, Tommy Nguyen"
+  ],
+  "2018–2019": [
+   "President: Howon Choo & Lily Pham",
+   "Internal Vice President: Shannon Kelly Tong",
+   "External Vice President: Devin Ngo & Vivi Phan",
+   "Secretary: Jennifer Nguyen",
+   "Treasurer: Brenda Giang",
+   "VCN Director: Sheila Tran",
+   "Philanthropy Chair: Rose Hoang",
+   "Historian: Jonathan Kim",
+   "Activities Chair: Ethan Tran & Hina Oryu",
+   "Public Relations Chair: Kevin Nguyen",
+   "Academic Chair: Khoa Phan",
+   "Cultural Education Chair: Thien Kim Tran",
+   "Interns: Amy Tran, Frank McMullin, Thuan Chi, Felix Dong, Amanda Doan"
+  ],
+  "2017–2018": [
+   "President: Quan Le",
+   "Internal Vice President: Howon Choo",
+   "External Vice President: Chris Tsao & Wayne Szeto",
+   "Secretary: Lily Pham",
+   "Treasurer: Sheila Tran",
+   "VCN Director: Mai Le & Brian Wang",
+   "Philanthropy Chair: Aimee Nguyen",
+   "Historian: Viet Vu",
+   "Activities Chair: Shannon Kelly Tong, Takako Suzuki",
+   "Public Relations Chair: Katie Guan",
+   "Academic Chair: Vito Nguyen",
+   "Cultural Education Chair: Cindy Thai",
+   "Interns: Khoa Phan, Rose Hoang, Devin Ngo, Brenda Giang, Vivi Phan, & Tkim Tran"
+  ],
+  "2016–2017": [
+   "President: Will Tran",
+   "Internal Vice President: Vacant Position",
+   "External Vice President: Quan Le",
+   "Secretary: Jasmine Vo",
+   "Treasurer: Melody Yang",
+   "VCN Director: Chris Tsao",
+   "Philanthropy Chair: Quan Le",
+   "Historian: Tuongvy Pham",
+   "Activities Chair: Wayne Szeto & Wynne Yang",
+   "Public Relations Chair: Brian Wang",
+   "Academic Chair: Ali Elhawary",
+   "Cultural Education Chair: Jessie Le",
+   "Interns: Sheila Tran, Howon Choo, Vito Nguyen, Shannon Kelly Tong, Katie Bui, Lilyanne Pham"
+  ],
+  "2015–2016": [
+   "President: Jeremy Du & Kevin Le",
+   "Internal Vice President: Christine Lee",
+   "External Vice President: Tommy Tan",
+   "Secretary: Wendy Zhu",
+   "Treasurer: Darin Leung",
+   "VCN Director: Juli Nguyen",
+   "Philanthropy Chair: Melinda Nguyen",
+   "Historian: Will Tran",
+   "Activities Chair: Sarah Chan & Jason Dai",
+   "Public Relations Chair: Cynthia Tai",
+   "Academic Chair: Ali Elhawary",
+   "Cultural Education Chair: Cassie Nguyen",
+   "Fundraising Chair: Lyly Tran",
+   "Performing Arts Chair: Kendy Loi",
+   "Interns: Quan Le, Jessie Le, Wynne Yang, Wayne Szeto, Kevin Nguyen, Jackie Nguyen, Lindsey Nguyen"
+  ],
+  "2014–2015": [
+   "President: Nicolai Duongtran & Chris Le",
+   "Internal Vice President: Jeremy Du",
+   "Intern Chair: Albert Trent Hu",
+   "External Vice President: Franklin Ly",
+   "Secretary: Vivian Huynh",
+   "Treasurer: Maggie Ng",
+   "VCN Director: Cassie Nguyen",
+   "Philanthropy Chair: Tommy Tan & Nicole Tran",
+   "Historian: Melvin Nguyen",
+   "Activities Chair: Kevin Le",
+   "Publicity Chair: Sampson Liao",
+   "Academic Chair: Troy Dang",
+   "Cultural Education Chair: Juli Nguyen",
+   "Fundraising Chair: Eric Hu",
+   "Interns: Christine Lee, Melinda Nguyen, Taylor Yeerong, Kendy Loi, Samuel Wang, Jason Dai, Sharon Pham, Tram Ho, Sarah Chan"
+  ],
+  "2013–2014": [
+   "President: Christy Ly & Kathy Nguyen",
+   "Internal Vice President: Calvin Le",
+   "External Vice President: Kathy Tran",
+   "Secretary: Chris Le",
+   "Treasurer: Natalie Vu",
+   "Intern Chair: Kevin Nguyen",
+   "VCN Director: Ange Ung",
+   "Philanthropy Chair: Cassie Nguyen",
+   "Historian: Kim Do",
+   "Activities Chair: Nicolai Duongtran",
+   "Publicity Chair: Steffi Huynh",
+   "Media Chair: Kevin Ton",
+   "Interns: Jeremy Du, Kevin Le, Juli Nguyen, Franklin Ly, Sampson Liao, Albert Hu, David Cao, & Vivian Huynh"
+  ],
+  "2012–2013": [
+   "President: Vanna Ngo & Michael Pham",
+   "Internal Vice President: Lucy Thach",
+   "External Vice President: Kenny Pham & Vanna Ngo",
+   "Secretary: Kathy Tran",
+   "Treasurer: Daniel Tea",
+   "VCN Director: Vickie Nguyen",
+   "Philanthropy Chair: Kathy Nguyen",
+   "Historian: Vi Nguyen",
+   "Activities Chair: Calvin Le & Kevin Nguyen",
+   "Publicity Chair: Kim Huong Tran",
+   "Media Chair: Chris Le",
+   "Intern Chair: John Le",
+   "Interns: Whitney Bui, Quan Do, Steffi Nguyen, Serena Nguyen, Duy Ly, Jodie Nakajima"
+  ],
+  "2011–2012": [
+   "President: Danny Bui",
+   "Internal Vice President: Jessica Lin",
+   "External Vice President: Nam Nguyen & Diana Mai Van",
+   "Secretary: Katie Le",
+   "Treasurer: Madelene Phan",
+   "VCN Coordinator: Michael Nguyen",
+   "Philanthropy Chair: Chi Nguyen",
+   "Historian: Danny Nguyen",
+   "Activities Chair: Bernard Le & Felix Ye",
+   "Culture Chair: Vickie Nguyen",
+   "Media Team: Vanna Ngo, Michael Nguyen, & Lucy Thach",
+   "Academic Chair: Chris Wong",
+   "Intern Chair: Natalie Vu",
+   "Interns: Ange Ung, Chris Le, John Le, Kenny Pham"
+  ],
+  "2010–2011": [
+   "President: Danielle Phan & Qua Thi Nguyen",
+   "Internal Vice President: Danny Bui",
+   "External Vice President: Diana Mai Van",
+   "Secretary: Christy Ly",
+   "Treasurer: Angelina Huynh",
+   "VCN Director: Michael Phan",
+   "Philanthropy Chair: Linh Huynh",
+   "Historian: Brian Nguyen",
+   "Activities Chair: Danny Tran",
+   "Publicity Chair: Jessica Lin & Minh Nguyen",
+   "Webmaster: Rochelle Escrito",
+   "Intramurals: Quang Nguyen",
+   "Interns: Chi Tran, Michael Nguyen, Chris Wong, Katie Le, Nam Nguyen, Lucy Thach, Natalie Vu, Philip Ching"
+  ],
+  "2009–2010": [
+   "President: Xoan Lam & Tommy Nguyen",
+   "Internal Vice President: Jennifer Truong",
+   "External Vice President: Qua Nguyen & Nacy Tran",
+   "Secretary: William Wong",
+   "Treasurer: Ann Nguyen",
+   "Philanthropy Chair: Susan Shim",
+   "Activities Chair: Michael Lertpaisan & Anna Giang",
+   "Publicity Chair: Emily-Ann Chao",
+   "Webmaster: Felix Ye",
+   "Media Chair: Danielle Phan & Jason Chiang"
+  ],
+  "2008–2009": [
+   "President: Hong Kristy Nguyen & Sang Nguyen",
+   "Internal Vice President: Xoan Lam",
+   "External Vice President: Chauan Ngo",
+   "Treasurer: Pete Nguyen",
+   "Philanthropy Chair: Qua Thi Nguyen",
+   "Cultural Chair: Cynthia Ma & Cindy Nguyen",
+   "Activities Chair: Tommy Nguyen",
+   "Media Chair: Danielle Phan",
+   "Publicity Chair: Tony Nguyen"
+  ],
+  "2007–2008": [
+   "President: Steven Huynh",
+   "Internal Vice President: Anh Nguyen",
+   "External Vice President: Steven Huynh",
+   "Secretary: Christina Nguyen",
+   "Treasurer: Chauan Ngo",
+   "VCN Director: Steven Huynh",
+   "Fundraising Chair: Trang Bui",
+   "Philanthropy Chair: Darren Wong",
+   "Cultural Chair: Bao Le",
+   "Activities Chair: Sang Nguyen",
+   "Historian: Uyen Tran",
+   "Webmaster: Alex Duong & Justin Phi"
+  ],
+  "2006–2007": [
+   "President: Diana Vo & Minh Hoang",
+   "Internal Vice President: Tuyen Nguyen",
+   "External Vice President: Steven Huynh",
+   "Secretary: Steven Huynh",
+   "Treasurer: Jeanie Dao",
+   "Fundraising Chair: Anh Nguyen",
+   "VCN Director: Lily Vo",
+   "Cultural Chair: Helen Bui",
+   "Publicity Chair: Lin Hsu",
+   "Activities Chair: Tim Sakatani",
+   "Webmaster: Justin Phi",
+   "Advisor: Terry Giang"
+  ],
+  "2005–2006": [
+   "President: Kim Le & Anh-tai Tran",
+   "Internal Vice President: Jenn Dang & Christian Vuong",
+   "External Vice President: Brian Pham",
+   "Secretary: Diana Vo",
+   "Treasurer: Sarah Pham",
+   "Fundraising Chair: Minh Hoang",
+   "Cultural Chair: Loc Huynh & Emmie Nguyen",
+   "Publicity Chair: Vi Nguyen & Ada Tsai",
+   "Historian: Terry Nguyen",
+   "Philanthropy Chair: Eileen Nguyen & Tan Nguyen",
+   "Webmaster: Christian Vuong",
+   "Intern: Mark Leo",
+   "VSA Advisor: Terry Giang",
+   "Alumni Advisor: Cat Vu"
+  ],
+  "2004–2005": [
+   "President: James Vu",
+   "Internal Vice President: Kim Le",
+   "External Vice President: Michael Nguyen",
+   "Secretary: Jennifer Dang",
+   "Treasurer: AnhTai Tran",
+   "Fundraising Chair: Christie Trieu & Sarah Pham",
+   "Cultural Chair: Duy Nhuyen",
+   "Publicity Chair: Loc Huynh & Cat Vu",
+   "Historian: Emmie Nguyen",
+   "Social Chair: Alvin Phung",
+   "Public Relations: Mark Leo",
+   "Sports Chair: Victor Nguyen",
+   "Webmaster: Christian Vuong",
+   "Intern: Toan Vo"
+  ],
+  "2003–2004": [
+   "President: Christie Trieu",
+   "Internal Vice President: Cat Vu",
+   "External Vice President: James Vu",
+   "Secretary: Aimee Uen",
+   "Treasurer: Picpac Karnchanachari",
+   "Fundraising Chair: Nicole Dang & Hanh Vu",
+   "Cultural Chair: Ha Nguyen",
+   "Publicity Chair: Loc Huynh & Terry Nguyen",
+   "Historian: Uyen Le",
+   "Sports Chair: David Luong",
+   "Webmaster: Christian Vuong"
+  ],
+  "2001–2002": [
+   "President: Mike Vu",
+   "Internal Vice President: Minh Le",
+   "External Vice President: Thoai Pham",
+   "Secretary: Joyce Lee",
+   "Treasurer: Tammy Nguyen",
+   "Fundraising Chair: Charles Wang",
+   "Cultural Chair: Thuy-Vi Nguyen & Cindy Lam",
+   "Publicity Chair: Teagan St. Hilare & Christie Trieu",
+   "Public Relations: Nancy Quach & Vu Le"
+  ]
+ },
+ "themes": [
+  [
+   "2026",
+   "Fast and Pho King Furious"
+  ],
+  [
+   "2025",
+   "Catching Pho King Fire"
+  ],
+  [
+   "2024",
+   "Captain of the Pho King Seas"
+  ],
+  [
+   "2023",
+   "Pho King: Battle of the Gods"
+  ],
+  [
+   "2022",
+   "Pho King of the Island: Stranded Pho Days"
+  ],
+  [
+   "2021",
+   "PhoKingsMan: Race to the VSA Crown"
+  ],
+  [
+   "2020",
+   "Mr. Universe: Out of this Pho King World"
+  ],
+  [
+   "2019",
+   "Pho Queen: Find Your Princess Charming"
+  ],
+  [
+   "2018",
+   "Be Your Own Hero"
+  ],
+  [
+   "2017",
+   "Game On"
+  ],
+  [
+   "2016",
+   "Evil Convention"
+  ],
+  [
+   "2015",
+   "Go Back to Throwback: Saturday Cartoons"
+  ],
+  [
+   "2014",
+   "Pho King Master"
+  ],
+  [
+   "2013",
+   "A Land Pho Pho Away"
+  ],
+  [
+   "2012",
+   "A World Without Pho"
+  ],
+  [
+   "2011",
+   "The Legend of Pho King"
+  ]
+ ],
+ "photos": [
+  "https://drive.google.com/drive/folders/1ZkEE7M19eeXNFUKn01Z7J16AmGasNguU?usp=drive_link",
+  "https://drive.google.com/drive/folders/1FvQX6xI-N_AKfzEUbX-Ie_K-iUWTBy7A?usp=drive_link",
+  "https://drive.google.com/drive/folders/1gRrnsarm1zWuOt7GJUnEWzTwrYEuBUqT?usp=drive_link",
+  "https://flic.kr/s/aHBqjApCBM"
+ ],
+ "news": [
+  "https://dailynexus.com/2025-05-05/vietnamese-student-association-remembers-fall-of-saigon-ahead-of-50th-anniversary/",
+  "https://www.hercampus.com/school/ucsb/chris-tsao-vsas-19th-annual-vietnamese-culture-night",
+  "https://thebottomline.as.ucsb.edu/2018/05/20th-annual-vcn-explores-perceptions-of-home-among-vietnamese-immigrants",
+  "https://thebottomline.as.ucsb.edu/2017/03/student-groups-reach-out-to-high-schoolers",
+  "https://dailynexus.com/2004-04-19/weekend-show-honors-culture-supports-charity/"
+ ]
+};
+// Each collection has a permanent URL and inherits its parent scene.
+const collections={
+ conference:['voice','College Weekend','A two-day introduction to UCSB for Orange County high school students. Vietnamese heritage is not required.',[
+ ['Who can go','Students in grades 9–12 in Orange County. The conference covers the cost of participation.'],
+ ['On campus','Walk the campus with a student guide, join college preparation workshops and ask a student panel about classes, costs and living away from home.'],
+ ['Overnight','The program includes housing and meals. Contact VSA for the next application window, travel arrangements and accessibility questions.']]],
+ lanterns:['mid-autumn','Trung Thu','A harvest celebration that puts children at the center of the evening.',[
+ ['Lanterns','In a rước đèn procession, children carry lit lanterns through the streets. The star lantern in this scene takes its shape from a bamboo frame covered in colored paper.'],
+ ['Mooncakes','Families cut bánh trung thu into wedges to share around the table. The round mooncake echoes the full moon overhead.'],
+ ['At UCSB','VSA first held its Mid-Autumn festival in 2009. Ask the team how to join this year’s celebration.']]],
+ traditions:['tet','Tết Traditions','A few ways to join the celebration, whether this is your first Tết or your twentieth.',[
+ ['Chúc Tết','Wish a friend a happy new year with “Chúc mừng năm mới!” Add a wish for good health or good luck with their studies.'],
+ ['Lì xì','Red envelopes hold lucky money. The blessing that goes with the envelope is part of the gift.'],
+ ['Hoa mai','The yellow blossoms on our home page recall the flowering branches that brighten homes in southern Vietnam at Tết.']]],
+ trips:['retreats','Retreat Archive','Browse the seasons and revisit a winter trip through the club’s photos.',[
+ ['Fall','Fall and spring retreats joined the club calendar in 2014. Fall gives new members time to get to know people outside a meeting.'],
+ ['Winter','Winter retreat · 2023 ↗',photos[3]],
+ ['Spring','Spring brings one more chance to spend time with graduating friends before the end of the year.']]],
+ remembrance:['black-april','Remembrance','April 30, 1975 marked the fall of Sài Gòn. For many families, the end of the war also meant the beginning of years of displacement.',[
+ ['Leaving home','Families left by sea and by land. Some spent years waiting in refugee camps before they could resettle or reunite with relatives.'],
+ ['At UCSB','In 2025, students gathered to mark fifty years since the fall of Sài Gòn. The campus newspaper recorded how members carried family memories into the gathering.'],
+ ['Daily Nexus','Read the account of the commemoration ↗',news[0]]]],
+ online:['virtual','VSA Online','In 2020, even a first club meeting had to happen through a screen. Here are two milestones from that period.',[
+ ['2020','VSA shifted its activities online and added a webmaster to the board.'],
+ ['2021','The Culture Night team told its story on film. Watch Home, a scrapbook of student voices.'],
+ ['Culture Night','Home · A Scrapbook Film ↗','https://www.youtube.com/watch?v=el59wI42UiM']]],
+ timeline:['history','Club Timeline','From an early campus exhibition to today’s student programs.',[
+ ['1974','An art exhibition documents an early Vietnamese interest group on campus.'],
+ ['1997','Parker Le helps revive the association after several years of inactivity.'],
+ ['1998','Students host Tết and stage UCSB’s first Vietnamese Culture Night.'],
+ ['2001–02','Phở nights begin, followed by the first Phở King pageant and early outreach to high school students.'],
+ ['2004–05','VSA introduces internships. The next year, 46 volunteers travel to Louisiana after Hurricane Katrina.'],
+ ['2009–10','The Mid-Autumn Festival and the mentorship program join the calendar.'],
+ ['2013–14','High school outreach returns, and retreats expand to fall and spring.'],
+ ['2020','Phở Night returns. Later, the association moves its activities online.']]],
+ albums:['photo-albums','Album Library','Select a quarter to open the club’s shared photos in Google Drive, or visit the retreat album on Flickr.',photos.map((url,i)=>[i===3?'2023':'2024–25',['Fall ↗','Winter ↗','Spring ↗','Winter retreat ↗'][i],url])],
+ articles:['press','Press Archive','Stories from campus publications. Each article opens at its publisher.',news.map((url,i)=>[['Daily Nexus','Her Campus','The Bottom Line','The Bottom Line','Daily Nexus'][i],['Fifty years since the fall of Sài Gòn','Chris Tsao on producing Culture Night','What home meant at the 20th VCN','Introducing high schoolers to college','A benefit performance in 2004'][i]+' ↗',url])],
+ message:['contact','Write to VSA','Write a note, copy it, then paste it into a direct message to @ucsbvsa on Instagram. Only you can send it.',[]],
+ pageants:['pho-king','Past Pageants','Explore the themes from 2011 through 2026.',themes],
+ judges:['pho-king','Guest Judges','Artists and creators who have joined the judging panel.',[
+ ['Music','RINI, Jeff Bernat, Jeremy Passion and AJ Rafael'],['Creators','Adam Acosta, Motoki Maxted, Cathy Nguyen and Timothy DeLaGhetto']]],
+ shows:['culture-night','Show Archive','Select a linked title to watch it on YouTube. The remaining productions have no published video in the club archive.',[
+ ['2025','The Race of Our Lives'],['2024','A Season to Bloom','FeqF-e-Enrg'],['2023','Each of Us – A Dreamer'],['2022','Distant Homes'],['2021','Home: A Scrapbook Film','el59wI42UiM'],['2020','22nd annual show'],['2019','In Full Bloom','52hbn4aVVYk'],['2018','The Road Home','qlBrbPNkePY'],['2017','As I Am','FhejzkArKtY'],['2016','Rippling Waters','KDbEYg83-6s'],['2015','Across Generations','zXMPYKgfrnY'],['2014','Open Arms'],['2013','Take a Stand'],['2012','14th annual show'],['2005','Far East Side Story'],['2004','Between the Lines'],['2002','Illuminations · A Dream Realized']
+ ].map(([year,name,id])=>[year,name+(id?' ↗':''),id&&'https://www.youtube.com/watch?v='+id])],
+ boards:['staff','Past Boards','Choose an academic year to see the published roster. Some years are incomplete.',[]]
+};
+const extras=document.getElementById('extras');
+for(const [id,[parent,title,summary]] of Object.entries(collections)){
+ const base=chapters[parent];
+ const setting=base?base[0]:({'pho-king':'king','culture-night':'culture',staff:'staff'})[parent];
+ const name=base?base[1]:coreNames[parent];
+ chapters[id]=[setting,title,name+' · UCSB VSA',summary,'Back to '+name,'#'+parent,
+   parent==='pho-king'?[id==='judges'?'pageants':'judges','contact']:['programs','events']];
+}
+function element(tag,copy){
+ const e=document.createElement(tag);e.textContent=copy;return e;
+}
+function renderCollection(id){
+ extras.replaceChildren();
+ extras.hidden=!Object.hasOwn(collections,id);
+ if(extras.hidden)return;
+ const list=element('dl','');
+ function rows(entries){
+   list.replaceChildren();
+   for(const [label,body,url] of entries){
+     const item=element('dd',url?'':body);
+     if(url){
+       const a=element('a',body);a.href=url;a.target='_blank';a.rel='noopener noreferrer';item.append(a);
+     }
+     list.append(element('dt',label),item);
+   }
+ }
+ if(id==='boards'){
+   const pick=element('select','');
+   pick.setAttribute('aria-label','Academic year');
+   for(const year of Object.keys(boards))pick.append(element('option',year));
+   pick.onchange=()=>rows(boards[pick.value].map(line=>line.split(/: (.+)/).slice(0,2)));
+   extras.append(pick);pick.onchange();
+ }else if(id==='message'){
+   const note=element('textarea','');
+   note.setAttribute('aria-label','Your message');note.placeholder='Hi UCSB VSA! I’d like to ask about…';
+   note.rows=4;note.maxLength=1000;note.value=draft;
+   const copy=element('button','Copy message'),status=element('div','');
+   status.setAttribute('role','status');
+   note.oninput=()=>{draft=note.value;status.textContent=''};
+   copy.onclick=async()=>{
+     if(!note.value.trim()){note.focus();status.textContent='Write a message first.';return}
+     try{await navigator.clipboard.writeText(note.value);status.textContent='Copied. Paste your note into Instagram to send it.'}
+     catch{note.focus();note.select();status.textContent='Text selected. Use Copy on your device.'}
+   };
+   const dm=element('a','Open @ucsbvsa ↗');dm.href='https://www.instagram.com/ucsbvsa/';dm.target='_blank';dm.rel='noopener noreferrer';
+   extras.append(note,copy,dm,status);return;
+ }else rows(collections[id][3]);
+ extras.append(list);
+}
+let draft='';
+
 const pageName=key=>coreNames[key]||chapters[key][1];
 const directory=document.getElementById('directory');
 const opener=document.getElementById('all-pages');
@@ -1174,9 +1732,9 @@ function showChapter(info){
  eyebrow.textContent=label;
  const words=name.split(' '),accent=document.createElement('em');
  accent.textContent=words.pop();introTitle.replaceChildren(words.length?words.join(' ')+' ':'',accent);
- description.hidden=false;description.textContent=copy;listings.hidden=true;
+ description.hidden=false;description.textContent=copy;listings.hidden=true;listings.replaceChildren();
  document.getElementById('board-link').hidden=true;
- actionLabel.textContent=cta;action.href=url.startsWith('#')?url:'https://www.ucsbvsa.com/'+url;
+ actionLabel.textContent=cta;action.href=url;
  action.querySelector('b').textContent=url.startsWith('#')?'→':'↗';
  related.replaceChildren(...keys.map(chapterLink));
 }
@@ -1193,18 +1751,18 @@ const aceTopics=[
   ['Little','As an Em, you’ll meet a Big who can show you around UCSB. Tell us what you enjoy and what you’d love to try, so we can pair you with someone who shares your interests.','Ask about being a Little'],
   ['Pickup','Pickup is the reveal. You’ll find out who your Big or Little is and meet the other members of your family. Afterward, get to know each other at family socials and VSA events.','Explore Pickup','#ace-pickup']
 ];
-const archive='https://www.ucsbvsa.com/pho-king.html';
+const archive='#pageants';
 const kingTopics=[
   ['Pageant','In UCSB VSA’s annual men’s pageant, contestants from across Southern California walk the runway, showcase a talent, and face the judges for the Phở King crown.','Explore past shows',archive],
   ['On stage','The runway is your first introduction. In the talent round, you choose what to perform. Then the judges take the mic for a Q&A.','Ask about competing'],
-  ['Judges','Artists and creators from the Asian American community join the judging panel. Past guests include RINI, Cathy Nguyen, AJ Rafael, and Jeremy Passion.','Meet past judges',archive],
+  ['Judges','Artists and creators from the Asian American community join the judging panel. Past guests include RINI, Cathy Nguyen, AJ Rafael, and Jeremy Passion.','Meet past judges','#judges'],
   ['History','UCSB VSA started Phở King in 2002 to challenge stereotypes of Asian American men in the media. In 2026, “Fast and Pho King Furious” marked the 25th pageant.','Browse past themes',archive]
 ];
 const vcnTopics=[
   ['The show','Vietnamese Culture Night is our annual student production. Through a play, dance, spoken word, and live music, we tell stories about family, migration, and growing up Vietnamese American.','Watch the 2024 show','https://www.youtube.com/watch?v=FeqF-e-Enrg'],
   ['Perform','Step into a character, bring a poem to the mic, or dance with an ensemble. VCN brings traditional Vietnamese dance and contemporary choreography to the same stage.','Ask about performing'],
   ['Backstage','Every scene starts with a script and a team. Interested in writing, costumes, lighting, sound, or building sets? Tell our VCN director what you’d like to work on.','Contact VSA'],
-  ['Archive','','Full VCN archive','https://www.ucsbvsa.com/vcn.html']
+  ['Archive','','Full VCN archive','#shows']
 ];
 const films=[
   ['2024','A Season to Bloom','FeqF-e-Enrg'],
@@ -1250,6 +1808,7 @@ function showListings(index){
     value.textContent=second;
     if(video){
       value.href='https://www.youtube.com/watch?v='+video;
+      value.target='_blank';value.rel='noopener noreferrer';
       value.append(' ↗');
     }
     row.append(key,value);listings.append(row);
@@ -1317,7 +1876,7 @@ let moving=false,arrival=-10,returnTime=null,previousTime=null,returnFocus;
 function displayPage(){
   const arrived=!moving && scene!=='home';
   const away=moving||scene!=='home';
-  const chapter=chapters[activeHash.slice(1)];
+  const chapter=Object.hasOwn(chapters,activeHash.slice(1))?chapters[activeHash.slice(1)]:null;
   document.title=(chapter?.[1]||titles[destination])+' · UCSB VSA';
   document.body.classList.toggle('away',away);
   document.body.classList.toggle('arrived',arrived);
@@ -1330,8 +1889,9 @@ function displayPage(){
     introTitle.innerHTML=heading;
     about.classList.toggle('chapter',!!chapter);
     related.hidden=!chapter;
+    renderCollection(activeHash.slice(1));
     if(chapter)showChapter(chapter);
-    else showTopic(selected[scene]);
+    else {related.replaceChildren();showTopic(selected[scene]);}
     about.scrollTop=0;
     introTitle.focus({preventScroll:true});
   }else if(!away && returnFocus){
