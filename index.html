@@ -244,6 +244,28 @@ body.away .controls{width:auto}
  #extras a{padding:5px 0}
  #about.chapter:has(#extras:not([hidden])) #about-title{font-size:min(10.5vw,7svh)}
 }
+#snapshots:not([hidden]){display:flex;align-items:center;gap:clamp(6px,1vw,15px);margin:clamp(17px,3vh,34px) 0 10px;max-width:465px}
+#snapshots button{flex:none;position:relative;transform:rotate(-3deg);width:min(30%,16vh);aspect-ratio:1.45;padding:0;border:4px solid #ffefd5;border-bottom-width:8px;background:#ffefd5;box-shadow:0 6px 18px #05022299,0 1px 3px #09042360;border-radius:2px;cursor:zoom-in}
+#snapshots button:nth-child(2){transform:rotate(2deg) translateY(3px)}
+#snapshots button:nth-child(3){transform:rotate(-1deg)}
+#snapshots.posters button{width:min(22%,10.5vh);aspect-ratio:.72;border-width:3px}
+#snapshots img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border:0;border-radius:2px}
+#snapshots span{position:absolute;inset:0;display:grid;place-items:center;background:#10082b87;color:white;font:italic 23px Georgia}
+#snapshots button:is(:hover,:focus-visible){transform:translateY(-5px) scale(1.06);z-index:1;box-shadow:0 7px 22px #040116bb}
+@media(prefers-reduced-motion:no-preference){#snapshots button{transition:transform .25s ease}}
+#viewer{border:1px solid #ffe0af55;border-radius:12px;background:#110c24;color:#ffefd8;padding:12px;max-width:94vw;max-height:95svh;margin:auto;box-shadow:0 24px 100px #0009}
+#viewer::backdrop{background:#050317ed}
+#full-photo{display:block;max-width:85vw;max-height:72svh;object-fit:contain;margin:auto;touch-action:pan-y pinch-zoom}
+#viewer div{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+#viewer button{width:44px;height:44px;border-radius:50%;background:#19132eee;font:22px Georgia;flex:none}
+#close-photo{position:absolute;top:17px;right:17px}
+#photo-note{font:italic clamp(14px,1.3vw,19px)/1.35 Georgia;text-align:center;flex:1;max-width:70vw;margin:auto}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #snapshots:not([hidden]){margin:14px 0 8px;gap:9px}
+ #snapshots button{width:min(29%,12svh);border-width:3px;border-bottom-width:5px}
+ #snapshots.posters button{width:min(21%,8svh)}
+ #about:has(#snapshots:not([hidden])) #related{background:#100926bf;padding:5px 9px;border-radius:5px}
+}
 </style>
 </head>
 <body>
@@ -291,10 +313,18 @@ body.away .controls{width:auto}
       <a class="about-action" href="#contact"><span>Ask about joining</span> <b>↗</b></a>
       <a id="board-link" hidden href="#boards">Past boards →</a>
     </div>
+    <div id="snapshots" hidden></div>
     <div id="related" hidden></div>
   </div>
 </article>
 </main>
+<dialog id="viewer" aria-label="UCSB VSA photo viewer">
+<button id="close-photo" aria-label="Close photo" autofocus>×</button>
+<img id="full-photo" alt="">
+<div><button id="previous-photo" aria-label="Previous photo">←</button>
+<span id="photo-note" aria-live="polite"></span>
+<button id="next-photo" aria-label="Next photo">→</button></div>
+</dialog>
 <dialog id="directory" aria-labelledby="directory-title">
 <form method="dialog"><button aria-label="Close menu">×</button>
 <h2 id="directory-title">House of <em>Vietnam</em></h2>
@@ -1651,6 +1681,71 @@ const collections={
  ].map(([year,name,id])=>[year,name+(id?' ↗':''),id&&'https://www.youtube.com/watch?v='+id])],
  boards:['staff','Past Boards','Choose an academic year to see the published roster. Some years are incomplete.',[]]
 };
+// Files are hosted alongside the site. Gallery images are only requested on arrival.
+const memories={
+ about:[['photo-albums3','VSA members gathered on the lawn'],['photo-albums2','Inside a general meeting'],['photo-albums1','A VSA family portrait']],
+ ace:[['ace-pickup2','The moment of the ACE reveal'],['ace-pickup0','A green banner at Pickup'],['ace-pickup1','Meeting the family behind the blue banner'],['ace-pickup3','Together on Pickup day']],
+ 'pho-king':[['pho-king0','A contestant takes the spotlight'],['pho-kingx1','Supporters cheer from the audience'],['pho-kingx5','A performance on the Phở King stage'],['pho-kingx2','Introducing the hosts'],['pho-kingx3','At the microphone']],
+ 'culture-night':[['show0','The Road Home · 2018'],['show1','As I Am · 2017'],['show2','Across Generations · 2015']],
+ retreats:[['retreats0','Fall retreat · A group portrait under the trees'],['retreats1','Winter retreat · A cabin full of friends'],['retreats2','Spring retreat · By the coast']],
+ voice:[['voice0','Welcoming students to V.O.I.C.E.'],['voicex0','Gathering on campus'],['voicex1','A small group discussion']],
+ internship:[['internshipx0','Interns by the campus bridge'],['internship0','A past intern class']],
+ 'mid-autumn':[['mid-autumn-festival0','A festival booth on the lawn'],['mid-autumn-festivalx0','Friends at Trung Thu'],['mid-autumn-festivalx2','Outdoor festival games']],
+ 'photo-albums':[['ace-pickup4','A family photo on campus'],['photo-albums0','VSA meeting in a lecture hall'],['photo-albums2','Before the meeting starts'],['photo-albums1','VSA family portrait'],['photo-albums3','Together on the lawn']],
+ boards:['2025–2026','2024–2025','2023–2024','2022–2023'].map((year,i)=>['staff'+i,year+' · UCSB VSA staff'])
+};
+const photoFiles={"ace-pickup0": "photos/ace-pickup0.jpg", "ace-pickup1": "photos/ace-pickup1.jpg", "ace-pickup2": "photos/ace-pickup2.jpg", "ace-pickup3": "photos/ace-pickup3.jpg", "ace-pickup4": "photos/ace-pickup4.jpg", "internship0": "photos/internship0.jpg", "internshipx0": "photos/internshipx0.jpg", "mid-autumn-festival0": "photos/mid-autumn-festival0.jpg", "mid-autumn-festivalx0": "photos/mid-autumn-festivalx0.jpg", "mid-autumn-festivalx2": "photos/mid-autumn-festivalx2.jpg", "pho-king0": "photos/pho-king0.jpg", "pho-kingx1": "photos/pho-kingx1.jpg", "pho-kingx2": "photos/pho-kingx2.jpg", "pho-kingx3": "photos/pho-kingx3.jpg", "pho-kingx5": "photos/pho-kingx5.jpg", "photo-albums0": "photos/photo-albums0.jpg", "photo-albums1": "photos/photo-albums1.jpg", "photo-albums2": "photos/photo-albums2.jpg", "photo-albums3": "photos/photo-albums3.jpg", "retreats0": "photos/retreats0.jpg", "retreats1": "photos/retreats1.jpg", "retreats2": "photos/retreats2.jpg", "show0": "photos/show0.png", "show1": "photos/show1.jpg", "show2": "photos/show2.jpg", "staff0": "photos/staff0.png", "staff1": "photos/staff1.jpg", "staff2": "photos/staff2.jpg", "staff3": "photos/staff3.jpg", "voice0": "photos/voice0.jpg", "voicex0": "photos/voicex0.jpg", "voicex1": "photos/voicex1.jpg"};
+const viewer=document.getElementById('viewer'),stripBox=document.getElementById('snapshots');
+const fullPhoto=document.getElementById('full-photo'),notePhoto=document.getElementById('photo-note');
+const prevPhoto=document.getElementById('previous-photo'),nextPhoto=document.getElementById('next-photo');
+let album=[],photoIndex=0,touchX=null;
+function setPhoto(i){
+ photoIndex=(i+album.length)%album.length;
+ const [key,label]=album[photoIndex];
+ fullPhoto.alt=label;fullPhoto.src=photoFiles[key];
+ notePhoto.textContent=(photoIndex+1)+' / '+album.length+'　'+label;
+}
+function showPhotos(id,year){
+ stripBox.replaceChildren();
+ const group=({'ace-pickup':'ace',shows:'culture-night',trips:'retreats',albums:'photo-albums',conference:'voice'})[id]||id;
+ album=memories[group]||[];
+ if(group==='boards')album=album.filter(([,name])=>name.startsWith(year+' '));
+ stripBox.hidden=!album.length;
+ if(stripBox.hidden)return;
+ const posters=group==='culture-night';
+ stripBox.classList.toggle('posters',posters);
+ const noun=posters?'poster':'photo';
+ album.slice(0,3).forEach(([key,label],i)=>{
+   const button=document.createElement('button'),img=document.createElement('img');
+   button.setAttribute('aria-label','Enlarge '+noun+' · '+label);
+   button.setAttribute('aria-haspopup','dialog');
+   img.alt=label;img.decoding='async';img.src=photoFiles[key];
+   button.append(img);
+   if(i===2&&album.length>3)button.append(element('span','+'+(album.length-3)));
+   button.onclick=()=>{
+     prevPhoto.hidden=nextPhoto.hidden=album.length<2;
+     setPhoto(i);viewer.showModal();
+   };
+   stripBox.append(button);
+ });
+}
+prevPhoto.onclick=()=>setPhoto(photoIndex-1);
+nextPhoto.onclick=()=>setPhoto(photoIndex+1);
+document.getElementById('close-photo').onclick=()=>viewer.close();
+viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
+viewer.onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault();setPhoto(photoIndex+(e.key==='ArrowLeft'?-1:1));
+ }
+};
+fullPhoto.ontouchstart=e=>touchX=e.touches.length===1?e.touches[0].clientX:null;
+fullPhoto.ontouchend=e=>{
+ if(touchX===null)return;
+ const delta=e.changedTouches[0].clientX-touchX;
+ if(Math.abs(delta)>45)setPhoto(photoIndex+(delta<0?1:-1));
+ touchX=null;
+};
+
 const extras=document.getElementById('extras');
 for(const [id,[parent,title,summary]] of Object.entries(collections)){
  const base=chapters[parent];
@@ -1681,7 +1776,11 @@ function renderCollection(id){
    const pick=element('select','');
    pick.setAttribute('aria-label','Academic year');
    for(const year of Object.keys(boards))pick.append(element('option',year));
-   pick.onchange=()=>rows(boards[pick.value].map(line=>line.split(/: (.+)/).slice(0,2)));
+   pick.onchange=()=>{
+     rows(boards[pick.value].map(line=>line.split(/: (.+)/).slice(0,2)));
+     showPhotos('boards',pick.value);
+     if(stripBox.parentNode!==extras)extras.append(stripBox);
+   };
    extras.append(pick);pick.onchange();
  }else if(id==='message'){
    const note=element('textarea','');
@@ -1840,6 +1939,7 @@ function showTopic(index){
     [description.textContent,actionLabel.textContent,action.href]=programs[index];
   }
   showListings(index);
+  showPhotos(scene==='about'?['about','ace','pho-king','culture-night'][index]:activeHash.slice(1));
   action.querySelector('b').textContent=routes[action.hash]?'→':'↗';
 }
 topics.forEach((button,i)=>button.onclick=()=>{
@@ -1889,7 +1989,10 @@ function displayPage(){
     introTitle.innerHTML=heading;
     about.classList.toggle('chapter',!!chapter);
     related.hidden=!chapter;
-    renderCollection(activeHash.slice(1));
+    const pageId=activeHash.slice(1);
+    related.before(stripBox);
+    showPhotos(pageId);
+    renderCollection(pageId);
     if(chapter)showChapter(chapter);
     else {related.replaceChildren();showTopic(selected[scene]);}
     about.scrollTop=0;
@@ -1910,6 +2013,7 @@ function settle(t){
 function route(){
   const target=currentPage();
   if(activeHash===location.hash)return;
+  if(viewer.open)viewer.close();
   activeHash=location.hash;
   if(directory.open)directory.close();
   if(target===destination){
@@ -1954,7 +2058,7 @@ for(const link of about.querySelectorAll('[href="#home"]')){
 window.addEventListener('hashchange',route);
 window.addEventListener('popstate',route);
 document.onkeydown=event=>{
-  if(directory.open)return;
+  if(directory.open||viewer.open)return;
   if(event.key==='Escape'){
     if(destination!=='home')document.getElementById('back').click();
     else toggleMenu(false);
