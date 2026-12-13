@@ -151,6 +151,16 @@ body.arrived #about{visibility:visible;opacity:1;transition:opacity .55s}
 @media(max-height:710px){
   .festival .about-page{padding-top:70px}
 }
+#about.pageant{background:linear-gradient(90deg,#09051af7 2%,#120824ef 31%,#170930ac 42%,transparent 56%)}
+.pageant #about-title em{color:#ffd48e}
+.pageant .about-page{width:min(38%,640px)}
+#about.pageant #about-title{font-size:min(8.35vw,13svh)}
+@media(max-aspect-ratio:1/1),(max-width:760px){
+  #about.pageant{background:linear-gradient(#090520f5,#160a2af5 33%,#140a2abb 43%,transparent 56%)}
+  .pageant .about-page{width:86%}
+  #about.pageant #about-title{font-size:min(16vw,8.7svh)}
+  #about.pageant.scrolled{background:#100922dd}
+}
 </style>
 </head>
 <body>
@@ -163,7 +173,7 @@ body.arrived #about{visibility:visible;opacity:1;transition:opacity .55s}
 <nav id="links">
 <a class="hanger" href="#about"><span class="plank">About</span></a>
 <a class="hanger" href="#ace"><span class="plank">Anh Chị Em</span></a>
-<a class="hanger" href="https://www.ucsbvsa.com/pho-king.html"><span class="plank">Phở King</span></a>
+<a class="hanger" href="#pho-king"><span class="plank">Phở King</span></a>
 <a class="hanger" href="https://www.ucsbvsa.com/vcn.html"><span class="plank">Culture Night</span></a>
 <a class="hanger" href="https://www.ucsbvsa.com/staff.html"><span class="plank">Staff</span></a>
 </nav>
@@ -1036,7 +1046,7 @@ const actionLabel=action.querySelector('span');
 const programs=[
   [description.textContent,actionLabel.textContent,action.href],
   ['Anh Chị Em means older brother, older sister, and younger sibling. Through ACE, we pair students who share interests and goals. Meet your Big or Little at pickup and get to know your VSA family at socials throughout the year.','Explore Anh Chị Em',signs[1].href],
-  ['Since 2002, our annual charity pageant has brought contestants from VSAs across Southern California to UCSB. Through talent, modeling, and interviews, they challenge stereotypes about Asian American men and raise money for a cause.','See Phở King',signs[2].href],
+  ['Our annual men’s pageant brings contestants from VSAs across Southern California to UCSB. From the first walk down the runway to the final question, each contestant gets to tell his own story.','Explore Phở King',signs[2].href],
   ['Each year, students write, direct, and perform Vietnamese Culture Night. A play weaves together dance, music, and spoken word to tell stories about growing up between cultures. Join the cast, work backstage, or come watch.','Watch past shows',signs[3].href]
 ];
 const aceTopics=[
@@ -1045,42 +1055,52 @@ const aceTopics=[
   ['Little','As an Em, you’ll meet a Big who can show you around UCSB. Tell us what you enjoy and what you’d love to try, so we can pair you with someone who shares your interests.','Ask about being a Little'],
   ['Pickup','Pickup is the reveal. You’ll find out who your Big or Little is and meet the other members of your family. Afterward, get to know each other at family socials and VSA events.','Explore Pickup','https://www.ucsbvsa.com/ace-pickup.html']
 ];
+const archive='https://www.ucsbvsa.com/pho-king.html';
+const kingTopics=[
+  ['Pageant','Who gets to be king? Each year, men from Vietnamese Student Associations across Southern California take the stage at UCSB for a chance to wear the Phở King crown.','Explore past shows',archive],
+  ['On stage','Contestants walk the runway, perform a talent, and answer questions from the judges. Each act gives the audience a different glimpse of the person behind the sash.','Ask about competing'],
+  ['Judges','Artists and creators from the Asian American community join the judging panel. Past guests include RINI, Cathy Nguyen, AJ Rafael, and Jeremy Passion.','Meet past judges',archive],
+  ['History','UCSB VSA started Phở King in 2002 to challenge stereotypes of Asian American men in the media. In 2026, “Fast and Pho King Furious” marked the 25th pageant.','Browse past themes',archive]
+];
 const aboutLabels=topics.map(button=>button.textContent);
 const eyebrow=about.querySelector('small');
 const aboutHeading=introTitle.innerHTML;
 const aboutEyebrow=eyebrow.textContent;
-const selected={about:0,ace:0};
+const selected={about:0,ace:0,king:0};
 function showTopic(index){
   selected[scene]=index;
+  const group=scene==='king'?kingTopics:scene==='ace'?aceTopics:null;
   topics.forEach((button,i)=>{
-    button.textContent=scene==='ace'?aceTopics[i][0]:aboutLabels[i];
+    button.textContent=group?group[i][0]:aboutLabels[i];
     button.setAttribute('aria-pressed',String(i===index));
   });
-  if(scene==='ace'){
-    const [,copy,label,url]=aceTopics[index];
+  if(group){
+    const [,copy,label,url]=group[index];
     description.textContent=copy;
     actionLabel.textContent=label;
     action.href=url||programs[0][2];
   }else{
     [description.textContent,actionLabel.textContent,action.href]=programs[index];
   }
-  action.querySelector('b').textContent=action.hash==='#ace'?'→':'↗';
+  action.querySelector('b').textContent=['#ace','#pho-king'].includes(action.hash)?'→':'↗';
 }
 topics.forEach((button,i)=>button.onclick=()=>{
   showTopic(i);
+  if(still && scene==='king')draw(start+6000);
   if(!motion.matches)description.animate([{opacity:.15,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:320});
 });
 about.onscroll=()=>about.classList.toggle('scrolled',about.scrollTop>15);
 
 function currentPage(){
+  if(location.hash==='#pho-king')return 'king';
   if(location.hash==='#ace')return 'ace';
   if(location.hash==='#about')return 'about';
   return 'home';
 }
-const titles={home:'House of Vietnam',about:'About',ace:'Anh Chị Em'};
+const titles={home:'House of Vietnam',about:'About',ace:'Anh Chị Em',king:'Phở King'};
 let scene=currentPage(),destination=scene;
 let travel=scene==='home'?0:1;
-let festivalMix=scene==='ace'?1:0;
+let festivalMix=scene==='ace'?1:0,kingMix=scene==='king'?1:0;
 let moving=false,arrival=-10,returnTime=null,previousTime=null,returnFocus;
 function displayPage(){
   const arrived=!moving && scene!=='home';
@@ -1091,10 +1111,11 @@ function displayPage(){
   about.inert=!arrived;
   for(const item of homeItems)item.inert=away;
   if(arrived){
-    const ace=scene==='ace';
+    const ace=scene==='ace',king=scene==='king';
+    about.classList.toggle('pageant',king);
     about.classList.toggle('festival',ace);
-    eyebrow.textContent=ace?'UCSB VSA · ACE Mentorship':aboutEyebrow;
-    introTitle.innerHTML=ace?'Anh <em>Chị</em> Em':aboutHeading;
+    eyebrow.textContent=king?'UCSB VSA · Men’s pageant · Est. 2002':ace?'UCSB VSA · ACE Mentorship':aboutEyebrow;
+    introTitle.innerHTML=king?'Phở <em>King</em>':ace?'Anh <em>Chị</em> Em':aboutHeading;
     showTopic(selected[scene]);
     about.scrollTop=0;
     introTitle.focus({preventScroll:true});
@@ -1107,6 +1128,7 @@ function settle(t){
   scene=destination;
   travel=scene==='home'?0:1;
   festivalMix=scene==='ace'?1:0;
+  kingMix=scene==='king'?1:0;
   if(scene==='home')returnTime=t;
   else arrival=t;
   displayPage();
@@ -1115,19 +1137,23 @@ function route(){
   const target=currentPage();
   if(target===destination)return;
   if(target==='ace')prepareFestival();
+  if(target==='king')playhouse();
   moving=true;
   destination=target;
-  if(travel===0)festivalMix=target==='ace'?1:0;
+  if(travel===0){
+    festivalMix=target==='ace'?1:0;
+    kingMix=target==='king'?1:0;
+  }
   toggleMenu(false);
   if(still){
     settle(-10);
     draw(start+6000);
   }else displayPage();
 }
-for(const link of [signs[0],signs[1],document.querySelector('main>section a'),action]){
+for(const link of [signs[0],signs[1],signs[2],document.querySelector('main>section a'),action]){
   link.addEventListener('click',event=>{
     if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button)return;
-    if(link.hash!=='#about'&&link.hash!=='#ace')return;
+    if(!['#about','#ace','#pho-king'].includes(link.hash))return;
     event.preventDefault();
     if(scene==='home')returnFocus=link;
     try{
@@ -1169,8 +1195,9 @@ function advance(t){
   }
   if(goal && travel===1){
     festivalMix=approach(festivalMix,destination==='ace'?1:0,delta/1.78);
+    kingMix=approach(kingMix,destination==='king'?1:0,delta/1.78);
   }
-  const ready=!goal||festivalMix===(destination==='ace'?1:0);
+  const ready=!goal||(festivalMix===(destination==='ace'?1:0) && kingMix===(destination==='king'?1:0));
   if(travel===goal && ready && moving)settle(t);
 }
 // Trung Thu village, built on first visit. The static layers move at
@@ -1477,6 +1504,274 @@ function festival(t,wind,pan,age){
   }
   ctx.restore();
 }
+// Phở King. The crown's top pearl is the landing point in stage coordinates.
+let theatre;
+function oval(c,x,y,rx,ry,color){
+  c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,tau);c.fill();
+}
+function silk(c,x,y,x2,y2,...colors){
+  return gradient(c.createLinearGradient(x,y,x2,y2),colors);
+}
+function motif(c,d,fill,stroke,width=1){
+  const p=new Path2D(d);
+  if(fill){c.fillStyle=fill;c.fill(p)}
+  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke(p)}
+}
+function pearl(c,x,y,r){
+  dot(c,x,y,r+1,'#8a461c');
+  dot(c,x,y,r,gradient(c.createRadialGradient(x-r*.33,y-r*.45,0,x,y,r),
+    ['#ffffff','#fff3ad','#dc8c32','#793813','#ffdc7a']));
+}
+function jewel(c,x,y,r,tall=1.24){
+  c.save();c.translate(x,y);c.scale(r,r*tall);
+  dot(c,0,0,1.17,'#60242a');dot(c,0,0,1.1,silk(c,-1,-1,.4,1,'#fffbb5','#9c4921','#fff9be'));
+  dot(c,0,0,.94,'#340f3b');
+  const facets=['#ffe9eb','#de6097','#781557','#410c4a','#8f1b5b','#ff75a0','#ea3474','#8f1750'];
+  for(let j=0;j<8;j++){
+    c.rotate(tau/8);
+    motif(c,'M0 0 L0 -.9 L.636 -.636 Z',facets[j]);
+  }
+  dot(c,0,0,.58,silk(c,-.2,-.56,.1,.56,'#5d124c','#ba1553','#ff619a'));
+  oval(c,-.28,-.43,.2,.11,'#fffcee');
+  c.restore();
+}
+function regalia(c){
+  const gold=silk(c,-142,0,142,0,'#8b401d','#ffe389','#c36c16','#ffed9c','#fff7cf','#c47522','#ffd768','#8c431c','#ffed91');
+  const edge=silk(c,0,-95,0,70,'#fffed9','#f6a83a','#fff7b4','#ae511b');
+  // Velvet, piping, tassels and the shadow of the band.
+  softShadow(c,0,130,226,32,1);
+  oval(c,0,126,138,8,"#19091fcc");
+  motif(c,'M-176 65 Q-131 45 -78 55 Q0 48 78 55 Q131 45 176 65 Q155 90 176 111 Q0 145 -176 111 Q-155 90 -176 65',
+    silk(c,0,52,0,129,'#ff7390','#a41a50','#5a0c39','#951144','#330c2c'),'#e58c54',1.5);
+  motif(c,'M-174 66 Q0 103 174 66 Q0 90 -174 66','#ff98a950');
+  motif(c,'M-166 90 Q0 121 166 90',null,gold,3);
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    motif(c,'M174 66 Q154 87 122 92 Q155 86 167 91 L175 111 Q142 99 135 102','#3e0b325c');
+    motif(c,'M164 89 Q190 91 187 113',null,'#edaa4d',3);
+    pearl(c,187,110,5);
+    for(let j=-5;j<=5;j++)motif(c,'M187 115 Q'+(185+j)+' 124 '+(187+j*1.5)+' 141',null,j%2?'#c4692b':'#ffd877',1.25);
+    c.restore();
+  }
+  softShadow(c,0,62,156,29,.98);
+  // Recessed rear points and velvet lining.
+  motif(c,'M-113 42 L-139 -64 L-97 -23 L-60 -92 L0 -40 L60 -92 L97 -23 L139 -64 L113 42 Z',
+    silk(c,0,-91,0,32,'#a85a28','#683026','#2c0f29'),'#efa648',3);
+  for(const x of [-60,60])pearl(c,x,-90,6);
+  motif(c,'M-116 24 C-106 -93 106 -93 116 24 Q0 72 -116 24',
+    silk(c,-115,0,115,0,'#480c31','#971445','#da2851','#86103d','#490e32','#a61845','#440c31'));
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    motif(c,'M0 -82 C24 -4 64 -10 87 -71 Q95 7 140 -68 L113 46 Q60 63 0 63',
+      gold,'#7c381a',3);
+    motif(c,'M0 -82 C24 -4 64 -10 87 -71 Q95 7 140 -68 L113 46',null,'#fff3a7',3.2);
+    motif(c,'M18 -27 Q54 6 80 -38 L66 21 L18 23 Z M91 -28 Q103 -5 127 -36 L113 19 L95 19 Z','#521330','#b36326',2);
+    motif(c,'M8 19 C32 -18 58 30 62 -5 C63 -17 39 -14 48 -3 M101 15 Q91 -12 118 -15 Q102 12 98 5',null,edge,4);
+    motif(c,'M56 30 Q74 5 80 -51 L89 -74 Q87 -27 104 25 L83 46 Z',gold,'#fff8ae',1.5);
+    jewel(c,82,-12,9.5,1.55);
+    pearl(c,87,-74,8);pearl(c,140,-68,7);
+    c.restore();
+  }
+  // A lotus finial above a curved, gem-set gold band.
+  motif(c,'M-114 9 Q0 40 114 9 L108 51 Q0 87 -108 51 Z',gold,'#883711',3);
+  for(const dy of [9,16,45,52]){
+    motif(c,'M-112 '+dy+' Q0 '+(dy+34)+' 112 '+dy,null,dy%2?'#fffac3':'#b96420',2.8);
+  }
+  for(let i=-7;i<=7;i++){
+    const x=i*15,y=47-x*x*.00137;
+    if(Math.abs(i)%3===0)jewel(c,x,y,9,1.07);
+    else pearl(c,x,y,4.4);
+  }
+  motif(c,'M0 -111 C-4 -77 -54 -57 -32 -13 Q-30 1 0 33 Q30 1 32 -13 C54 -57 4 -77 0 -111',gold,'#fff6b0',2);
+  motif(c,'M0 -86 Q-53 -25 0 15 Q53 -25 0 -86','#8a4317','#ffcf5c',2);
+  jewel(c,0,-32,20,1.52);
+  pearl(c,0,-110,11);pearl(c,0,15,6);
+  for(let i=-12;i<=12;i++)pearl(c,i*8.7,67-i*i*.105,2.15);
+}
+function playhouse(){
+  if(theatre)return;
+  const unit=compact?Math.min(w/595,h/1150):Math.min(w/1350,h/855);
+  const short=matchMedia('(max-height:740px)').matches;
+  const cx=w*(compact ? .5 : .735),cy=h*(compact ? (short ? .764 : .727) : .535);
+  const left=cx/unit,right=(w-cx)/unit,top=cy/unit,bottom=(h-cy)/unit;
+  const back=layer(),front=layer(),audience=layer(),flashes=[];
+  theatre={cx,cy,unit,back:back.canvas,front:front.canvas,audience:audience.canvas,flashes};
+  for(const c of [back,front,audience]){
+    c.translate(cx,cy);c.scale(unit,unit);
+  }
+  seed=2002;
+  const c=back;
+  c.fillStyle=silk(c,0,-top,0,bottom,'#090619','#211441','#3b1f4e','#120822');
+  c.fillRect(-left,-top,left+right,top+bottom);
+  halo(c,0,-45,543,'#c2487759');
+  halo(c,0,-21,267,'#f19e7073');
+  // Circular bronze ornament, with repeating rays, chevrons and beading.
+  c.save();c.translate(0,-18);
+  for(let i=0;i<48;i++){
+    c.rotate(tau/48);
+    motif(c,'M0 -84 L-13 -231 L13 -231 Z',i%2?'#ffcb7912':'#43103115');
+    motif(c,'M-14 -238 L0 -249 L14 -238 M-14 -244 L0 -255 L14 -244',null,'#ffc27564',1.7);
+    dot(c,0,-262,1.9,'#ffd98d9c');
+  }
+  for(const r of [219,225,233,256,269]){
+    c.beginPath();c.arc(0,0,r,0,tau);
+    c.lineWidth=r===225?3:1;c.strokeStyle='#ffc57b72';c.stroke();
+  }
+  c.restore();
+  for(let i=0;i<530;i++){
+    const x=random()*960-480,y=random()*(top+155)-top;
+    dot(c,x,y,random()*1.35+.15,i%3?'#ffd8b04a':'#fff9dba0');
+  }
+  // Lacquered floor and low illuminated runway.
+  c.fillStyle=silk(c,0,127,0,bottom,'#150c27','#412143','#1a0e29','#080616');
+  c.fillRect(-left,127,left+right,bottom-127);
+  for(let i=-25;i<=25;i++)motif(c,'M'+i*28+' 127 L'+i*95+' '+bottom,null,'#ffb48118',1);
+  for(let i=0;i<4;i++){
+    const r=312-i*27,y=201-i*22;
+    c.fillStyle='#180c26';c.fillRect(-r,y,r*2,18);
+    oval(c,0,y+18,r,25,'#130a1c');
+    oval(c,0,y+12,r,25,'#d68445');
+    oval(c,0,y+10,r,25,'#402036');
+    oval(c,0,y,r,25,'#ffcf80');
+    oval(c,0,y-2,r,25,silk(c,-r,0,r,0,'#291132','#823951','#e28c6f','#702749','#291132'));
+  }
+  for(let i=0;i<12500;i++){
+    c.fillStyle=i%2?'#fff3cb12':'#0e06201c';
+    c.fillRect(random()*900-450,random()*(top+bottom)-top,1.2,1.4);
+  }
+  regalia(front);
+  // Separate audience layer so individual lights can twinkle.
+  for(let row=0;row<3;row++){
+    for(let x=-left;x<right+40;x+=23+random()*21){
+      const y=bottom-98+row*36+random()*33+20*Math.cos(x*.008);
+      const k=1+row*.35;
+      const ink=['#20112c','#12091f','#080517'][row];
+      oval(audience,x,y,11*k,14*k,ink);
+      oval(audience,x,y+39*k,28*k,30*k,ink);
+      audience.fillStyle=ink;audience.fillRect(x-24*k,y+39*k,48*k,120*k);
+      if(random()<.17){
+        motif(audience,'M'+x+' '+(y+29)+' l21 -12 l1 -42',null,ink,7);
+        audience.fillRect(x+16,y-40,12,20);
+        audience.fillStyle='#ffcfaa66';audience.fillRect(x+18,y-38,8,15);
+        flashes.push({x:x+21,y:y-36,phase:random()*tau});
+      }
+    }
+  }
+}
+function drape(c,side,open,top,bottom,wind){
+  c.save();c.scale(side,1);
+  const edge=compact?266:312;
+  const x=-12+open*(edge+12)+wind*3*open;
+  const drop=top+6;
+  // As the curtains part, each panel gathers at its tieback.
+  for(let i=0;i<=10;i++){
+    const a=x+i*37;
+    const b=a-open*((compact?214:154)-i*12);
+    const d=a-open*(58-i*2);
+    const fold='M'+b+' '+(-drop)+' C'+b+' '+(-drop*.42)+' '+(a-82*open)+' -62 '+a+' 0 Q'+a+' 68 '+d+' '+bottom;
+    const color=silk(c,0,-drop,0,300,'#230e31','#5b193d','#310a2b','#7b2046','#240b2e');
+    if(i===0){
+      const panel=new Path2D(fold+' h'+(w/theatre.unit)+' V'+(-drop)+' Z');
+      c.fillStyle=color;c.fill(panel);c.clip(panel);
+    }
+    for(const [width,ink] of [[36,'#16041d32'],[26,'#19052044'],[17,'#0c03234d'],[8,'#17051f66']]){
+      motif(c,fold,null,ink,width);
+    }
+    c.save();c.translate(18,0);
+    motif(c,fold,null,'#ff56832a',11);
+    motif(c,fold,null,'#ffadb51c',3);
+    c.restore();
+    if(i===0){
+      motif(c,fold,null,'#642132',8);
+      motif(c,fold,null,'#ffcd7a',3.2);
+      motif(c,fold,null,'#fff0ba',.9);
+    }
+  }
+  c.restore();c.save();c.scale(side,1);
+  c.translate(x,0);
+  motif(c,'M-3 0 Q73 19 125 -30 M-3 6 Q76 27 125 -21',null,'#e2a456',4);
+  motif(c,'M-2 5 C-31 40 -9 61 -27 97',null,'#fbc679',2);
+  pearl(c,-2,2,8);pearl(c,-27,95,7);
+  motif(c,'M-32 103 Q-34 130 -42 147 Q-32 151 -19 147 L-22 103 Z',silk(c,-40,0,-19,0,'#98421b','#ffda7e','#a35a24'));
+  c.restore();
+}
+function glint(c,x,y,r){
+  if(r<.3)return;
+  halo(c,x,y,2*r,'#fff2ac8c');
+  c.save();c.translate(x,y);c.scale(r,r);
+  motif(c,'M0 -1.4 Q.07 -.06 1 0 Q.07 .06 0 1.4 Q-.07 .06 -1 0 Q-.07 -.06 0 -1.4','#ffffef');
+  c.restore();
+}
+function pageant(c,t,wind,opening,age){
+  const {cx,cy,unit,back,front,audience,flashes}=theatre;
+  const top=cy/unit,bottom=(h-cy)/unit;
+  const lock=ease(age/.72);
+  const open=ease((opening-.16)/.78);
+  const light=['#ffdb91','#ff94b8','#c1a6ff','#ffa273'][selected.king];
+  c.save();
+  c.translate(cx,cy);c.scale(unit,unit);
+  c.drawImage(back,-cx/unit,-top,w/unit,h/unit);
+  const source=compact?-360:-Math.min(top,501);
+  c.save();c.globalCompositeOperation='lighter';
+  for(const side of [-1,1]){
+    const x=side*(compact?110:139);
+    const offset=side*(38+(1-lock)*245+Math.sin(t*.68)*28);
+    c.save();
+    c.translate(x,source);
+    c.rotate(Math.atan2(x-offset,145-source));
+    const len=Math.hypot(x-offset,145-source);
+    const beam=silk(c,0,0,0,len,light+'60',light+'34',light+'15',light+'00');
+    for(let j=0;j<4;j++){
+      c.globalAlpha=.39;
+      const b=66+j*17;
+      motif(c,'M-7 0 L'+(-b)+' '+len+' H'+b+' L7 0 Z',beam);
+    }
+    c.restore();
+    halo(c,x,source,57,'#ffcc83ab');
+    oval(c,x,source,13,5,'#fff5c3');
+    oval(c,offset,139,119,16,light+'2c');
+  }
+  c.restore();
+  for(let i=-11;i<=11;i++){
+    const x=i*24,y=207+25*Math.sqrt(1-(x/312)**2);
+    const k=ease((age-Math.abs(i)*.052)/.32);
+    if(k)halo(c,x,y,15*k,light+'85');
+    dot(c,x,y,3,k>.4?'#fff4ba':'#814150');
+  }
+  halo(c,0,-45,195,light+'52');
+  c.drawImage(front,-cx/unit,-top,w/unit,h/unit);
+  for(const [i,x,y] of [[0,-140,-68],[1,83,-77],[2,43,39],[3,-9,-49],[4,135,-70],[5,-90,34]]){
+    glint(c,x,y,13*Math.max(0,Math.cos(t*1.83+i*2.4))**16);
+  }
+  if(!still && age>0 && age<4){
+    c.save();c.globalAlpha=1-ease((age-2)/2);
+    for(let i=0;i<94;i++){
+      const k=age-i%13*.025;
+      if(k<0)continue;
+      const x=(i%2?1:-1)*(196-k*(39+i%19*8))+18*Math.sin(i+k*4);
+      const y=132-(330+i%9*43)*k+269*k*k;
+      c.save();c.translate(x,y);c.rotate(i+k*5);
+      c.fillStyle=['#ffe18e','#d792fb','#ff7997','#fffce1'][i%4];
+      c.fillRect(-2,-4,5*Math.cos(i+k*9),9);c.restore();
+    }
+    c.restore();
+  }
+  for(const side of [-1,1])drape(c,side,open,top,bottom,wind);
+  for(let i=0;i<79;i++){
+    const x=(i*.618%1-.5)*734+10*Math.sin(i+t);
+    const y=214-((i*.371+t*.045)%1)*674;
+    c.save();c.globalAlpha=.22+.21*Math.cos(i+t*1.9);
+    dot(c,x,y,1+i%4*.42,'#ffdd99');c.restore();
+  }
+  if(compact){
+    c.fillStyle=silk(c,0,-top,0,-240,'#090619','#120822eb','#14092200');
+    c.fillRect(-cx/unit,-top,w/unit,top-240);
+  }
+  c.drawImage(audience,-cx/unit,-top,w/unit,h/unit);
+  for(const p of flashes)glint(c,p.x,p.y,13*Math.max(0,Math.sin(t*1.13+p.phase))**65);
+  c.restore();
+}
+
 function landscape(t,wind,pan,age){
   ctx.save();
   ctx.globalAlpha*=ease((pan-.08)/.74);
@@ -1532,18 +1827,21 @@ function draw(now){
   const homeX=x0+scale*(wind*5+3*Math.sin(.66*t));
   const homeY=y0+scale*(3*Math.sin(t*1.9)+5*ripple);
   const zoom=1.025+.038*land+.097*growth+.005*Math.sin(t*.83);
-  const crossing=festivalMix>0 && festivalMix<1;
-  const phase=crossing && travel===1?festivalMix:travel;
+  const kingFlight=kingMix>0 && kingMix<1;
+  const crossing=kingFlight || (festivalMix>0 && festivalMix<1);
+  const phase=crossing && travel===1?(kingFlight?kingMix:festivalMix):travel;
+  const royal=ease(kingMix);
   const mix=ease(festivalMix);
   const airborne=Math.sin(Math.PI*phase);
   const rest=.64+.16*Math.sin(t*1.94)+.18*Math.sin(t*4.2)**5;
   const flight=Math.max(1-land,ease(airborne*3));
   const flap=(.53+.43*Math.cos(25*t))*flight+rest*(1-flight);
-  atmosphere(t,pan,mix);
+  if(royal*pan<1)atmosphere(t,pan,mix);
+  const driftX=pan*w*(.48-1.52*royal),driftY=-pan*h*1.16*(1-royal);
   if(pan<1){
     ctx.save();
     ctx.globalAlpha=1-ease((pan-.33)/.53);
-    ctx.translate(homeX+pan*w*.48,homeY-pan*h*1.16);
+    ctx.translate(homeX+driftX,homeY+driftY);
     ctx.scale(zoom,zoom);
     ctx.rotate(.006*wind);
     ctx.translate(-x0,-y0);
@@ -1553,12 +1851,12 @@ function draw(now){
     if(land>.82)softShadow(ctx,x0,y0+6*scale,(22+28*flap)*scale,10*scale,.86*ease((land-.82)/.18)*(1-flight));
     fallingPetals(t,wind);
     ctx.restore();
-    ctx.save();ctx.translate(pan*w*.48,-pan*h*1.16);navigation(t,wind);ctx.restore();
+    ctx.save();ctx.translate(driftX,driftY);navigation(t,wind);ctx.restore();
   }
   // Dissolve the landscape while the moon and butterfly move to the next perch.
-  if(travel>0 && mix<1){
+  if(travel>0 && mix+royal<1){
     ctx.save();
-    ctx.globalAlpha=1-mix;
+    ctx.globalAlpha=1-mix-royal;
     landscape(t,wind,pan,scene==='about'?t-arrival:-1);
     ctx.restore();
   }
@@ -1568,9 +1866,30 @@ function draw(now){
     festival(t,wind,pan,scene==='ace'?t-arrival:-1);
     ctx.restore();
   }
-  const landingX=mix?perch.x+(festivalPerch.x-perch.x)*mix:perch.x;
-  const landingY=mix?perch.y+(festivalPerch.y-perch.y)*mix:perch.y;
-  const unit=mix?treeUnit+(vs-treeUnit)*mix:treeUnit;
+  if(pan*royal>0){
+    const k=pan*royal,age=scene==='king'?t-arrival:-1;
+    if(k===1)pageant(ctx,t,wind,1,age);
+    else{
+      // The tree layer is free once it has been composited into the sky.
+      stage.clearRect(0,0,w,h);
+      pageant(stage,t,wind,k,age);
+      ctx.save();ctx.globalAlpha=ease(k/.76);
+      // Soften the moving seam between the outdoor sky and the auditorium.
+      const shift=(1-pan)*w*.56;
+      if(shift>0){
+        stage.save();stage.globalCompositeOperation='destination-in';
+        stage.fillStyle=silk(stage,0,0,Math.min(w*.27,shift*2),0,'#0000','#000');
+        stage.fillRect(0,0,w,h);stage.restore();
+      }
+      ctx.translate(shift,0);
+      ctx.drawImage(stage.canvas,0,0);
+      ctx.restore();
+    }
+  }
+  const groveMix=Math.max(0,1-mix-royal);
+  const landingX=groveMix*perch.x+(mix?mix*festivalPerch.x:0)+(royal?royal*theatre.cx:0);
+  const landingY=groveMix*perch.y+(mix?mix*festivalPerch.y:0)+(royal?royal*(theatre.cy-114*theatre.unit):0);
+  const unit=groveMix*treeUnit+(mix?mix*vs:0)+(royal?royal*theatre.unit*.76:0);
   const u=ease(travel);
   const altitude=compact?Math.min(h*.2,w*.36):h*.335;
   const initialX=(1-land)*w*(.14*Math.cos(t*4.6)+(compact ? .024 : -.065));
@@ -1578,10 +1897,10 @@ function draw(now){
   // Keep both endpoints pinned to their perches as the camera descends.
   const loop=ease((phase-.24)/.51)*tau;
   const radius=airborne*Math.min(.105*w,.12*h);
-  const x=homeX*(1-u)+landingX*u+initialX*zoom-airborne*.18*w+radius*Math.sin(loop);
+  const x=homeX*(1-u)+landingX*u+initialX*zoom-airborne*(.18-.076*royal)*w+radius*Math.sin(loop);
   const y=homeY*(1-u)+landingY*u+initialY*zoom-1.4*radius+radius*(1-Math.cos(loop));
   const size=zoom*(1-u)+u*Math.min(1,unit/scale)+.22*airborne;
-  if(travel===1 && !crossing)softShadow(ctx,x,y+unit*4,unit*34,unit*8,.82);
+  if(travel===1 && !crossing)softShadow(ctx,x,y+unit*4,unit*(34-21*royal),unit*(8-4*royal),.82);
   ctx.save();
   ctx.translate(x,y);
   ctx.scale(size,size);
@@ -1589,7 +1908,7 @@ function draw(now){
   butterfly(0,0,t,1-flight,flap);
   ctx.restore();
   if(!still){
-    if(homeAge>=0 && homeAge<.98) sparks(homeAge,homeX+pan*w*.48,homeY-pan*h*1.16,scale*zoom);
+    if(homeAge>=0 && homeAge<.98) sparks(homeAge,homeX+driftX,homeY+driftY,scale*zoom);
     if(travel===1 && !crossing)sparks(t-arrival,landingX,landingY,unit);
   }
 }
@@ -1620,6 +1939,8 @@ function setup(){
   buildGrove();
   village=festivalHills=canopy=null;
   if(destination==='ace')prepareFestival();
+  theatre=null;
+  if(destination==='king')playhouse();
   toggleMenu(false);
   play(motion.matches);
 }
