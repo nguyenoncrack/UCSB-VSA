@@ -329,9 +329,9 @@ const tau=2*Math.PI;
 let w,h,x0,y0,scale,sky,stage,wing,shade,planes,petals,flowers,seed,start,frame,compact;
 function random(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
 function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
-function layer(){
+function layer(height=h){
   const sheet=document.createElement('canvas');
-  sheet.width=w; sheet.height=h;
+  sheet.width=w; sheet.height=height;
   return sheet.getContext('2d');
 }
 function dot(c,x,y,r,color){
@@ -451,7 +451,7 @@ function softShadow(c,x,y,rx,ry,strength){
 function buildTree(){
   planes=[];
   function plane(anchor,depth){
-    const group={anchor,depth,bark:layer(),blooms:[]};
+    const group={anchor,depth,bark:layer(depth===0?stage.canvas.height:h),blooms:[]};
     planes.push(group);
     return group;
   }
@@ -489,6 +489,17 @@ function buildTree(){
   }
   const trunk=limb(perch,[[48,16*scale/unitY,16],[99,48,22],[143,54,28],[188,126,35],
     [162,206,43],[184,270,53],[237,323,65],[248,h/unitY,100]]);
+  // Carry the bole past the lowest point of the descent. Overlap behind
+  // the existing wood and preserve the random sequence for the canopy.
+  const bark=perch.group.bark,canopySeed=seed;
+  bark.save();
+  bark.globalCompositeOperation='destination-over';
+  const foot=trunk.at(-1);
+  limb({...foot,y:foot.y-.045*h,r:93*scale},[
+    [249,1.05*h/unitY,106],[219,1.23*h/unitY,120],[241,1.54*h/unitY,157]
+  ]);
+  bark.restore();
+  seed=canopySeed;
   const left=limb(perch,[[-58,12*scale/unitY,10],[-114,-12,8],[-182,3,6],[-220,-19,4],[-278,-13,1]]);
   const high=limb(trunk[3],[[187,-18,15],[201,-99,11],[234,-147,8],[226,-215,5],[263,-270,1]],plane(trunk[3],-.8));
   const low=limb(trunk[5],[[79,164,18],[14,177,12],[-75,128,8],[-148,149,5],[-250,102,1]],plane(trunk[5],1));
@@ -2686,11 +2697,7 @@ function draw(now){
   const perched=royal*pan*(1-flight);
   const flap=(.53+.43*Math.cos(25*t))*flight+rest*(1-flight)*(1-.23*perched);
   if(fullScene*pan<1)atmosphere(t,pan,mix);
-  // Slide the cropped tree past the right edge. Only lift it by the spare
-  // pixels below the viewport, allowing for wind rotation and antialiasing.
-  const driftX=pan*w*.93;
-  const spare=homeY+zoom*(h-y0)-h-zoom*w*.008-3;
-  const driftY=-Math.min(pan*h*1.16,Math.max(0,spare));
+  const driftX=pan*w*(.48-1.52*royal),driftY=-pan*h*1.16*(1-royal);
   if(pan<1){
     ctx.save();
     ctx.globalAlpha=1-ease((pan-.33)/.53);
@@ -2698,13 +2705,14 @@ function draw(now){
     ctx.scale(zoom,zoom);
     ctx.rotate(.006*wind);
     ctx.translate(-x0,-y0);
-    stage.clearRect(0,0,w,h);
+    const treeHeight=pan>0?stage.canvas.height:h;
+    stage.clearRect(0,0,w,treeHeight);
     for(const group of planes)drawBranch(group,t,growth,wind);
-    ctx.drawImage(stage.canvas,0,0);
+    ctx.drawImage(stage.canvas,0,0,w,treeHeight,0,0,w,treeHeight);
     if(land>.82)softShadow(ctx,x0,y0+6*scale,(22+28*flap)*scale,10*scale,.86*ease((land-.82)/.18)*(1-flight));
     fallingPetals(t,wind);
     ctx.restore();
-    ctx.save();ctx.translate(driftX,-pan*h*1.16);navigation(t,wind);ctx.restore();
+    ctx.save();ctx.translate(driftX,driftY);navigation(t,wind);ctx.restore();
   }
   // Dissolve the landscape while the moon and butterfly move to the next perch.
   if(travel>0 && mix+fullScene<1){
@@ -2735,7 +2743,7 @@ function draw(now){
         stage.fillRect(0,0,w,h);stage.restore();
       }
       ctx.translate(shift,0);
-      ctx.drawImage(stage.canvas,0,0);
+      ctx.drawImage(stage.canvas,0,0,w,h,0,0,w,h);
       ctx.restore();
     }
   }
@@ -2754,7 +2762,7 @@ function draw(now){
       stage.clearRect(0,0,w,h);
       shoreScene(stage,id,t,wind,age,k);
       ctx.save();ctx.globalAlpha=ease(k);
-      ctx.drawImage(stage.canvas,0,0);ctx.restore();
+      ctx.drawImage(stage.canvas,0,0,w,h,0,0,w,h);ctx.restore();
     }
   }
   const u=ease(travel);
@@ -2802,7 +2810,8 @@ function setup(){
   x0=w*(compact ? .71 : .69);y0=h*(compact ? .73 : .63);
   scale=Math.min(w/840,h/790);
   sky=backdrop();
-  stage=layer();
+  // The original camera lifts the tree by up to one viewport before fade-out.
+  stage=layer(Math.ceil(h*2.06));
   prepareTextures();
   buildTree();
   setupSigns();
