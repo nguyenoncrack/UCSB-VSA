@@ -190,6 +190,41 @@ body.arrived #about{visibility:visible;opacity:1;transition:opacity .55s}
   #about.staff #listings li{font-size:12px}
   #about.staff .about-action{font-size:9px;padding:10px}
 }
+#all-pages{pointer-events:auto;color:#ffe1ab;text-shadow:0 1px 4px #08041d;min-height:44px}
+body.away #replay{display:none}
+body.away footer{flex-direction:row;align-items:center}
+body.away .controls{width:auto}
+#directory{margin:auto;width:min(880px,94vw);max-height:90svh;background:radial-gradient(ellipse at top right,#422452,#120d29 65%);color:#fff1da;border:1px solid #efc28160;border-radius:20px;padding:0;box-shadow:0 20px 80px #06001a99}
+#directory::backdrop{background:#06021ccc}
+#directory form{padding:clamp(20px,4vw,50px)}
+#directory button{float:right;font:26px Georgia;padding:2px 10px}
+#directory h2{font:normal clamp(32px,5vw,56px)/1 Georgia;letter-spacing:-.05em;margin:0 0 28px}
+#directory small{color:#f1bc84;display:block;margin-bottom:10px}
+#columns{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+#columns a{display:block;border-top:1px solid #ffe8d021;font:18px Georgia}
+#columns a:is(:hover,[aria-current=page]),#related a:hover{color:#ffc279}
+#columns [aria-current=page]::before{content:'✧ '}
+.chapter #topics,#related[hidden]{display:none}
+#related{display:flex;flex-wrap:wrap;gap:0 18px;border-top:1px solid #ffdaac52;margin-top:20px;padding-top:7px}
+#related a{font:italic 16px Georgia;color:#f9d5ac;padding:7px 0}
+#related a::after{content:' →'}
+#about.chapter #about-title{font-size:min(6vw,10vh)}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #about.chapter #about-title{font-size:min(12vw,7svh)}
+ #about.chapter{background:linear-gradient(#090520f2,#140d32d9 45%,transparent 73%)}
+ #about.chapter.scrolled{background:#100922e8}
+ #related{margin-top:12px;gap:0 13px}
+ #related a{font-size:14px;text-shadow:0 1px 5px #090520}
+}
+@media(max-width:620px){
+ #columns{grid-template-columns:1fr 1fr;gap:20px 14px}
+ #columns a{font-size:16px}
+ #columns>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+ #columns>div:last-child small{grid-column:1/-1}
+ #all-pages{font-size:9px}
+ footer{flex-direction:row;align-items:center}
+ footer .controls{width:auto}
+}
 </style>
 </head>
 <body>
@@ -212,7 +247,7 @@ body.arrived #about{visibility:visible;opacity:1;transition:opacity .55s}
 <h1>House <em>of</em><br>Vietnam</h1>
 <a href="#about">Explore VSA <b>→</b></a>
 </section>
-<footer><span>A home away from home</span><div class="controls">
+<footer><button id="all-pages" aria-haspopup="dialog">☰ All pages</button><div class="controls">
 <button id="music-toggle" aria-label="Background music" aria-pressed="false">♫ Music off</button>
 <button id="replay">↻ Replay intro</button>
 </div></footer>
@@ -236,9 +271,14 @@ body.arrived #about{visibility:visible;opacity:1;transition:opacity .55s}
       <a class="about-action" href="https://www.ucsbvsa.com/contact-us.html"><span>Ask about joining</span> <b>↗</b></a>
       <a id="board-link" hidden href="https://www.ucsbvsa.com/staff.html">Past boards ↗</a>
     </div>
+    <div id="related" hidden></div>
   </div>
 </article>
 </main>
+<dialog id="directory" aria-labelledby="directory-title">
+<form method="dialog"><button aria-label="Close menu">×</button>
+<h2 id="directory-title">House of <em>Vietnam</em></h2>
+<div id="columns"></div></form></dialog>
 <script>
 const music=document.getElementById('music');
 const musicToggle=document.getElementById('music-toggle');
@@ -1074,8 +1114,64 @@ const topics=[...document.querySelectorAll('#topics button')];
 const description=document.querySelector('#story p');
 const action=document.querySelector('.about-action');
 const actionLabel=action.querySelector('span');
+// The first field selects the existing animated setting for each chapter.
+const chapters={
+ programs:['about','Programs','Get involved','Find a Big, show a high school student around campus, or spend a quarter learning how staff puts an event together. Choose a program to see where to start.','Meet the team','#staff',['ace','voice','internship','ace-pickup']],
+ voice:['staff','V.O.I.C.E.','College outreach','For a high school student, even finding a lecture hall can be a first. The Vietnamese Outreach Initiative for College Education brings students from Orange County to UCSB for two days of campus life.','Explore the conference','voice.html',['programs','internship','contact']],
+ internship:['staff','Internship','Student leadership','Shadow a staff member and follow an event from its first planning meeting to the day everyone arrives. If a particular role interests you, include it when you reach out.','Ask about interning','#contact',['staff','programs','voice']],
+ 'ace-pickup':['ace','ACE Pickup','Family reveal','Pickup is when you finally meet your Big or Little. Introduce yourself to the rest of your family, take your first photo together, and pick a time to hang out again.','Meet the ACE program','#ace',['photo-albums','retreats','contact']],
+ events:['ace','Events','The VSA calendar','Follow the seasons from the lanterns of Trung Thu to graduation. These are recurring traditions. For this quarter’s dates and meeting locations, check with staff.','Ask about upcoming events','#contact',['mid-autumn','tet','retreats','black-april','graduation','virtual']],
+ 'mid-autumn':['ace','Mid-Autumn','Tết Trung Thu','When the harvest moon rises, children carry lanterns through the streets. Look for the five-pointed star in our village scene, a nod to the handmade đèn ông sao.','Read about Trung Thu','mid-autumn-festival.html',['events','tet','photo-albums']],
+ tet:['ace','Tết Week','Lunar New Year','A round of games, a meal with friends, and a red envelope for luck. VSA brings Vietnamese New Year traditions to campus for a week of celebrating together.','Explore Tết traditions','t7871t-week.html',['events','mid-autumn','contact']],
+ retreats:['about','Retreats','Beyond campus','A retreat gives you a day or a weekend with people you might only see at meetings. Come with your ACE family or on your own. Ask staff about rides and what to pack.','Explore past retreats','retreats.html',['events','ace','contact']],
+ 'black-april':['culture','Black April','Tháng Tư Đen · April 30, 1975','The fall of Sài Gòn marked the end of the Vietnam War. Each April, we remember the people who left their homes, the families separated by war, and the lives they rebuilt abroad.','Read the remembrance','black-april.html',['history','events','press']],
+ graduation:['staff','Graduation','Vietnamese Graduation','Celebrate the graduating class and the families, friends, and mentors who helped them get here. Graduating soon? Ask staff about participating or bringing guests.','Contact the team','#contact',['events','photo-albums','staff']],
+ virtual:['about','Virtual Events','From the archive','When in-person gatherings paused during the pandemic, VSA members kept meeting online. Browse the original event flyers for a glimpse of club life from home.','View archived flyers','virtual.html',['events','photo-albums']],
+ history:['about','Our History','UCSB VSA · Est. 1997','Many Vietnamese students entering American universities after 1975 were the first in their families to navigate college here. Students found one another on campus and began forming associations like ours.','Read the club history','history.html',['about','black-april','press']],
+ 'photo-albums':['staff','Photo Albums','The photo archive','Looking for your first group picture? The club organizes its albums by academic year and quarter. Start with the year you joined, then choose fall, winter, or spring.','Browse the albums','photo-albums.html',['ace-pickup','culture-night','events']],
+ press:['about','Press','In the news','Read campus coverage of Black April and a student perspective on the 19th Vietnamese Culture Night. For an interview or a question about a story, reach out to the team.','Read the coverage','press.html',['black-april','culture-night','contact']],
+ contact:['staff','Contact Us','Connect with UCSB VSA','New to VSA? Ask when the next general meeting is. For a specific program, include its name so staff can direct your question. The club’s contact form asks for your name, email, and message.','Open contact form','contact-us.html',['staff','programs','events']]
+};
+const coreNames={about:'About',ace:'Anh Chị Em','pho-king':'Phở King','culture-night':'Culture Night',staff:'Staff'};
+const pageName=key=>coreNames[key]||chapters[key][1];
+const directory=document.getElementById('directory');
+const opener=document.getElementById('all-pages');
+function chapterLink(key){
+  const a=document.createElement('a');
+  a.href='#'+key;a.textContent=pageName(key);
+  a.onclick=()=>{if(directory.open)directory.close()};
+  return a;
+}
+for(const [label,keys] of [
+ ['The house',['about','history','staff','photo-albums','press','contact']],
+ ['Programs',['programs','ace','ace-pickup','voice','internship','pho-king','culture-night']],
+ ['Events',['events','mid-autumn','tet','retreats','black-april','graduation','virtual']]
+]){
+ const col=document.createElement('div'),head=document.createElement('small');
+ head.textContent=label;col.append(head,...keys.map(chapterLink));
+ document.getElementById('columns').append(col);
+}
+opener.onclick=()=>{
+ toggleMenu(false);
+ for(const a of directory.querySelectorAll('a'))a.setAttribute('aria-current',a.hash===location.hash?'page':'false');
+ directory.showModal();
+};
+directory.onclick=e=>{if(e.target===directory)directory.close()};
+const related=document.getElementById('related');
+function showChapter(info){
+ const [,name,label,copy,cta,url,keys]=info;
+ eyebrow.textContent=label;
+ const words=name.split(' '),accent=document.createElement('em');
+ accent.textContent=words.pop();introTitle.replaceChildren(words.length?words.join(' ')+' ':'',accent);
+ description.hidden=false;description.textContent=copy;listings.hidden=true;
+ document.getElementById('board-link').hidden=true;
+ actionLabel.textContent=cta;action.href=url.startsWith('#')?url:'https://www.ucsbvsa.com/'+url;
+ action.querySelector('b').textContent=url.startsWith('#')?'→':'↗';
+ related.replaceChildren(...keys.map(chapterLink));
+}
+
 const programs=[
-  [description.textContent,actionLabel.textContent,action.href],
+  [description.textContent,actionLabel.textContent,'#contact'],
   ['Anh Chị Em means older brother, older sister, and younger sibling. Through ACE, we pair students who share interests and goals. Meet your Big or Little at pickup and get to know your VSA family at socials throughout the year.','Explore Anh Chị Em',signs[1].href],
   ['Our annual men’s pageant brings contestants from VSAs across Southern California to UCSB. From the first walk down the runway to the final question, each contestant gets to tell his own story.','Explore Phở King',signs[2].href],
   ['Each year, students write, direct, and perform Vietnamese Culture Night. A play weaves together dance, music, and spoken word to tell stories about growing up between cultures. Join the cast, work backstage, or come watch.','Explore Culture Night',signs[3].href]
@@ -1084,7 +1180,7 @@ const aceTopics=[
   ['How it works','Anh Chị Em means older brother, older sister, and younger sibling. We match new members with a Big who shares their interests. At ACE Pickup, you meet your match and the rest of your VSA family.','Ask about ACE'],
   ['Big','As an Anh or Chị, you’re the person your Little can ask about a class, a first club meeting, or where to eat after a long day. Start with a coffee run and introduce them to your VSA family.','Ask about being a Big'],
   ['Little','As an Em, you’ll meet a Big who can show you around UCSB. Tell us what you enjoy and what you’d love to try, so we can pair you with someone who shares your interests.','Ask about being a Little'],
-  ['Pickup','Pickup is the reveal. You’ll find out who your Big or Little is and meet the other members of your family. Afterward, get to know each other at family socials and VSA events.','Explore Pickup','https://www.ucsbvsa.com/ace-pickup.html']
+  ['Pickup','Pickup is the reveal. You’ll find out who your Big or Little is and meet the other members of your family. Afterward, get to know each other at family socials and VSA events.','Explore Pickup','#ace-pickup']
 ];
 const archive='https://www.ucsbvsa.com/pho-king.html';
 const kingTopics=[
@@ -1156,6 +1252,7 @@ const aboutEyebrow=eyebrow.textContent;
 const selected={about:0,ace:0,king:0,culture:0,staff:0};
 const groups={ace:aceTopics,king:kingTopics,culture:vcnTopics,staff:staffTopics};
 const routes={'#about':'about','#ace':'ace','#pho-king':'king','#culture-night':'culture','#staff':'staff'};
+for(const [key,[setting]] of Object.entries(chapters))routes['#'+key]=setting;
 function showTopic(index){
   selected[scene]=index;
   const group=groups[scene];
@@ -1191,6 +1288,7 @@ const pages={
   culture:['culture','UCSB VSA · Vietnamese Culture Night','Culture <em>Night</em>'],
   staff:['staff','UCSB VSA · 2026–27 Board','Our <em>Staff</em>']
 };
+let activeHash=location.hash;
 let scene=currentPage(),destination=scene;
 let travel=scene==='home'?0:1;
 const weights={ace:0,king:0,culture:0,staff:0};
@@ -1208,7 +1306,8 @@ let moving=false,arrival=-10,returnTime=null,previousTime=null,returnFocus;
 function displayPage(){
   const arrived=!moving && scene!=='home';
   const away=moving||scene!=='home';
-  document.title=titles[destination]+' · UCSB VSA';
+  const chapter=chapters[activeHash.slice(1)];
+  document.title=(chapter?.[1]||titles[destination])+' · UCSB VSA';
   document.body.classList.toggle('away',away);
   document.body.classList.toggle('arrived',arrived);
   about.inert=!arrived;
@@ -1218,7 +1317,10 @@ function displayPage(){
     for(const key of views)about.classList.toggle(pages[key][0],style===pages[key][0]);
     eyebrow.textContent=label;
     introTitle.innerHTML=heading;
-    showTopic(selected[scene]);
+    about.classList.toggle('chapter',!!chapter);
+    related.hidden=!chapter;
+    if(chapter)showChapter(chapter);
+    else showTopic(selected[scene]);
     about.scrollTop=0;
     introTitle.focus({preventScroll:true});
   }else if(!away && returnFocus){
@@ -1236,7 +1338,14 @@ function settle(t){
 }
 function route(){
   const target=currentPage();
-  if(target===destination)return;
+  if(activeHash===location.hash)return;
+  activeHash=location.hash;
+  if(directory.open)directory.close();
+  if(target===destination){
+    if(!moving)displayPage();
+    return;
+  }
+  if(scene==='home' && !returnFocus)returnFocus=opener;
   prepareView(target);
   moving=true;
   destination=target;
@@ -1274,6 +1383,7 @@ for(const link of about.querySelectorAll('[href="#home"]')){
 window.addEventListener('hashchange',route);
 window.addEventListener('popstate',route);
 document.onkeydown=event=>{
+  if(directory.open)return;
   if(event.key==='Escape'){
     if(destination!=='home')document.getElementById('back').click();
     else toggleMenu(false);
@@ -2576,7 +2686,11 @@ function draw(now){
   const perched=royal*pan*(1-flight);
   const flap=(.53+.43*Math.cos(25*t))*flight+rest*(1-flight)*(1-.23*perched);
   if(fullScene*pan<1)atmosphere(t,pan,mix);
-  const driftX=pan*w*(.48-1.52*royal),driftY=-pan*h*1.16*(1-royal);
+  // Slide the cropped tree past the right edge. Only lift it by the spare
+  // pixels below the viewport, allowing for wind rotation and antialiasing.
+  const driftX=pan*w*.93;
+  const spare=homeY+zoom*(h-y0)-h-zoom*w*.008-3;
+  const driftY=-Math.min(pan*h*1.16,Math.max(0,spare));
   if(pan<1){
     ctx.save();
     ctx.globalAlpha=1-ease((pan-.33)/.53);
@@ -2590,7 +2704,7 @@ function draw(now){
     if(land>.82)softShadow(ctx,x0,y0+6*scale,(22+28*flap)*scale,10*scale,.86*ease((land-.82)/.18)*(1-flight));
     fallingPetals(t,wind);
     ctx.restore();
-    ctx.save();ctx.translate(driftX,driftY);navigation(t,wind);ctx.restore();
+    ctx.save();ctx.translate(driftX,-pan*h*1.16);navigation(t,wind);ctx.restore();
   }
   // Dissolve the landscape while the moon and butterfly move to the next perch.
   if(travel>0 && mix+fullScene<1){
