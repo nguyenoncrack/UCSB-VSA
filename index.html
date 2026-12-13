@@ -133,23 +133,62 @@ body.arrived #about{visibility:visible;opacity:1;transition:opacity .55s}
 @media(prefers-reduced-motion:reduce){
   #about,.about-page>*,body.away main *{transition:none!important}
 }
-#about:is(.festival,.pageant) #about-title{font-size:min(7.7vw,13vh);line-height:1.12;white-space:nowrap}
-:is(.festival,.pageant) #about-title em{color:#ffc185}
-:is(.festival,.pageant) .about-page{padding-top:max(100px,21svh);width:min(40%,660px)}
-#about:is(.festival,.pageant){background:linear-gradient(90deg,#09051aee,#100829ca 34%,#17093072 44%,transparent 57%)}
+#about:is(.festival,.pageant,.culture,.staff) #about-title{font-size:min(7.7vw,13vh);line-height:1.12;white-space:nowrap}
+:is(.festival,.pageant,.culture,.staff) #about-title em{color:#ffc185}
+:is(.festival,.pageant,.culture,.staff) .about-page{padding-top:max(100px,21svh);width:min(40%,660px)}
+#about:is(.festival,.pageant,.culture,.staff){background:linear-gradient(90deg,#09051aee,#100829ca 34%,#17093072 44%,transparent 57%)}
 @media(max-aspect-ratio:1/1),(max-width:760px){
-  :is(.festival,.pageant) .about-page{padding-top:clamp(72px,10svh,110px);width:86%}
-  #about:is(.festival,.pageant) #about-title{font-size:min(15vw,9svh)}
-  #about:is(.festival,.pageant){background:linear-gradient(#090520e8,#140d32ba 36%,transparent 55%)}
-  :is(.festival,.pageant) #story{background:none}
+  :is(.festival,.pageant,.culture,.staff) .about-page{padding-top:clamp(72px,10svh,110px);width:86%}
+  #about:is(.festival,.pageant,.culture,.staff) #about-title{font-size:min(15vw,9svh)}
+  #about:is(.festival,.pageant,.culture,.staff){background:linear-gradient(#090520e8,#140d32ba 36%,transparent 55%)}
+  :is(.festival,.pageant,.culture,.staff) #story{background:none}
   @media(max-height:640px){
-    #about:is(.festival,.pageant) #about-title{font-size:7svh;margin:5px 0}
-    :is(.festival,.pageant) #story p{line-height:1.34}
+    #about:is(.festival,.pageant,.culture,.staff) #about-title{font-size:7svh;margin:5px 0}
+    :is(.festival,.pageant,.culture,.staff) #story p{line-height:1.34}
   }
-  #about:is(.festival,.pageant).scrolled{background:#100922dd}
+  #about:is(.festival,.pageant,.culture,.staff).scrolled{background:#100922dd}
 }
 @media(max-height:710px){
-  :is(.festival,.pageant) .about-page{padding-top:70px}
+  :is(.festival,.pageant,.culture,.staff) .about-page{padding-top:70px}
+}
+#about.culture #about-title{font-size:min(6.55vw,11vh)}
+.culture #about-title em{color:#ffacca}
+.staff #about-title em{color:#ffca88}
+#listings{padding:0;list-style:none;margin:2vh 0 3vh;max-width:525px}
+#listings li{display:grid;grid-template-columns:29% 1fr;align-items:baseline;column-gap:3%;padding:clamp(5px,.92vh,13px) 0;font:clamp(15px,1.2vw,20px)/1.32 Georgia,serif;color:#fff5e7}
+#listings li+li{border-top:1px solid #f2d8bb24}
+#listings:not(.interns) li span:first-child{font:clamp(11px,.94vw,15px)/1.3 Arial,sans-serif;color:#ecc398}
+#listings a:hover,#board-link:hover{color:#ffdc95;text-decoration:underline}
+#listings.interns li{grid-template-columns:1fr 1fr}
+.culture #listings li{grid-template-columns:16% 1fr}
+#board-link{margin-left:18px;font:italic 15px Georgia,serif;color:#ffdbb3}
+#about.staff .about-page{padding-top:max(86px,15svh)}
+#about.staff #about-title{margin:2vh 0}
+@media(max-aspect-ratio:1/1),(max-width:760px){
+  #about.culture #about-title{font-size:min(13.8vw,8svh)}
+  #about.staff .about-page{padding-top:max(67px,9svh)}
+  #about.staff #about-title{margin:1svh 0;font-size:min(13vw,7.5svh)}
+  #listings{margin:1.2svh 0 1.7svh}
+  #listings li{font-size:clamp(13px,3.6vw,17px);padding:clamp(3px,.54svh,7px) 0}
+  #listings:not(.interns) li span:first-child{font-size:clamp(11px,2.9vw,14px)}
+  #board-link{font-size:13px;margin-left:10px}
+  #about.staff .about-action{padding:11px 13px;letter-spacing:.1em}
+}
+@media(max-height:705px) and (min-aspect-ratio:1/1){
+  #about.staff .about-page{padding-top:72px}
+  #about.staff #about-title{font-size:9svh;margin:8px 0}
+  #listings li{padding:4px 0}
+}
+#listings a{padding:1px 0}
+#listings a:focus-visible,#board-link:focus-visible{outline:2px solid #ffdc95;outline-offset:3px}
+@media(max-width:760px) and (max-height:740px){
+  #about.staff{background:linear-gradient(#090520ed,#140d32ca 47%,transparent 65%)}
+  .staff #story{color:#fff;text-shadow:0 1px 5px #140826}
+}
+@media(max-width:355px){
+  #about.staff #topics button{font-size:12px}
+  #about.staff #listings li{font-size:12px}
+  #about.staff .about-action{font-size:9px;padding:10px}
 }
 </style>
 </head>
@@ -164,8 +203,8 @@ body.arrived #about{visibility:visible;opacity:1;transition:opacity .55s}
 <a class="hanger" href="#about"><span class="plank">About</span></a>
 <a class="hanger" href="#ace"><span class="plank">Anh Chị Em</span></a>
 <a class="hanger" href="#pho-king"><span class="plank">Phở King</span></a>
-<a class="hanger" href="https://www.ucsbvsa.com/vcn.html"><span class="plank">Culture Night</span></a>
-<a class="hanger" href="https://www.ucsbvsa.com/staff.html"><span class="plank">Staff</span></a>
+<a class="hanger" href="#culture-night"><span class="plank">Culture Night</span></a>
+<a class="hanger" href="#staff"><span class="plank">Staff</span></a>
 </nav>
 </header>
 <section>
@@ -193,7 +232,9 @@ body.arrived #about{visibility:visible;opacity:1;transition:opacity .55s}
     </div>
     <div id="story" aria-live="polite">
       <p>At UCSB’s Vietnamese Student Association, we celebrate Tết together, pair new students with mentors, and bring our stories to the stage. Join us at a general meeting to meet the people behind it all.</p>
+      <ul id="listings" hidden></ul>
       <a class="about-action" href="https://www.ucsbvsa.com/contact-us.html"><span>Ask about joining</span> <b>↗</b></a>
+      <a id="board-link" hidden href="https://www.ucsbvsa.com/staff.html">Past boards ↗</a>
     </div>
   </div>
 </article>
@@ -1037,7 +1078,7 @@ const programs=[
   [description.textContent,actionLabel.textContent,action.href],
   ['Anh Chị Em means older brother, older sister, and younger sibling. Through ACE, we pair students who share interests and goals. Meet your Big or Little at pickup and get to know your VSA family at socials throughout the year.','Explore Anh Chị Em',signs[1].href],
   ['Our annual men’s pageant brings contestants from VSAs across Southern California to UCSB. From the first walk down the runway to the final question, each contestant gets to tell his own story.','Explore Phở King',signs[2].href],
-  ['Each year, students write, direct, and perform Vietnamese Culture Night. A play weaves together dance, music, and spoken word to tell stories about growing up between cultures. Join the cast, work backstage, or come watch.','Watch past shows',signs[3].href]
+  ['Each year, students write, direct, and perform Vietnamese Culture Night. A play weaves together dance, music, and spoken word to tell stories about growing up between cultures. Join the cast, work backstage, or come watch.','Explore Culture Night',signs[3].href]
 ];
 const aceTopics=[
   ['How it works','Anh Chị Em means older brother, older sister, and younger sibling. We match new members with a Big who shares their interests. At ACE Pickup, you meet your match and the rest of your VSA family.','Ask about ACE'],
@@ -1052,14 +1093,73 @@ const kingTopics=[
   ['Judges','Artists and creators from the Asian American community join the judging panel. Past guests include RINI, Cathy Nguyen, AJ Rafael, and Jeremy Passion.','Meet past judges',archive],
   ['History','UCSB VSA started Phở King in 2002 to challenge stereotypes of Asian American men in the media. In 2026, “Fast and Pho King Furious” marked the 25th pageant.','Browse past themes',archive]
 ];
+const vcnTopics=[
+  ['The show','Vietnamese Culture Night is our annual student production. Through a play, dance, spoken word, and live music, we tell stories about family, migration, and growing up Vietnamese American.','Watch the 2024 show','https://www.youtube.com/watch?v=FeqF-e-Enrg'],
+  ['Perform','Step into a character, bring a poem to the mic, or dance with an ensemble. VCN brings traditional Vietnamese dance and contemporary choreography to the same stage.','Ask about performing'],
+  ['Backstage','Every scene starts with a script and a team. Interested in writing, costumes, lighting, sound, or building sets? Tell our VCN director what you’d like to work on.','Contact VSA'],
+  ['Archive','','Full VCN archive','https://www.ucsbvsa.com/vcn.html']
+];
+const films=[
+  ['2024','A Season to Bloom','FeqF-e-Enrg'],
+  ['2021','Home: A Scrapbook Film','el59wI42UiM'],
+  ['2019','In Full Bloom','52hbn4aVVYk'],
+  ['2018','The Road Home','qlBrbPNkePY']
+];
+// UCSB VSA's published 2026–27 board, grouped for browsing.
+const boardTeams=[
+  ['Executive',[
+    ['Presidents','Daphne Do & Jason Ma'],
+    ['Internal VP','Madyson Tran'],
+    ['External VPs','Sheena Nguyen & Richard Nguyen'],
+    ['Secretary','Eric Hoang'],
+    ['Treasurer','Wilson Dam']]],
+  ['Programs',[
+    ['VCN Director','Ash Hoang'],
+    ['ACE Chair','Thu Nguyen'],
+    ['Philanthropy','Trina Dang & Justin Du'],
+    ['Activities','Luke Nguyen & Eric Huang']]],
+  ['Community',[
+    ['Historian','Nguyen Nguyen'],
+    ['Public Relations','Nina Nguyen'],
+    ['Academic Chair','Nicole Tran'],
+    ['Cultural Education','Natalie Tran']]],
+  ['Interns',[
+    ['Abi Ngo','Audrey Nguyen'],['Brenden On','Brooklee Tran'],['Natalie Vo','Samantha Yeung']]]
+];
+const staffTopics=boardTeams.map(([name])=>[name,'','Contact the team']);
+const listings=document.getElementById('listings');
+function showListings(index){
+  const staff=scene==='staff',archive=scene==='culture' && index===3;
+  description.hidden=staff||archive;
+  listings.hidden=!description.hidden;
+  listings.replaceChildren();
+  if(listings.hidden)return;
+  const interns=staff && index===3;
+  listings.classList.toggle('interns',interns);
+  for(const [first,second,video] of archive?films:boardTeams[index][1]){
+    const row=document.createElement('li'),key=document.createElement('span');
+    const value=document.createElement(video?'a':'span');
+    key.textContent=first;
+    value.textContent=second;
+    if(video){
+      value.href='https://www.youtube.com/watch?v='+video;
+      value.append(' ↗');
+    }
+    row.append(key,value);listings.append(row);
+  }
+}
+
 const aboutLabels=topics.map(button=>button.textContent);
 const eyebrow=about.querySelector('small');
 const aboutHeading=introTitle.innerHTML;
 const aboutEyebrow=eyebrow.textContent;
-const selected={about:0,ace:0,king:0};
+const selected={about:0,ace:0,king:0,culture:0,staff:0};
+const groups={ace:aceTopics,king:kingTopics,culture:vcnTopics,staff:staffTopics};
+const routes={'#about':'about','#ace':'ace','#pho-king':'king','#culture-night':'culture','#staff':'staff'};
 function showTopic(index){
   selected[scene]=index;
-  const group=scene==='king'?kingTopics:scene==='ace'?aceTopics:null;
+  const group=groups[scene];
+  document.getElementById('board-link').hidden=scene!=='staff';
   topics.forEach((button,i)=>{
     button.textContent=group?group[i][0]:aboutLabels[i];
     button.setAttribute('aria-pressed',String(i===index));
@@ -1072,25 +1172,38 @@ function showTopic(index){
   }else{
     [description.textContent,actionLabel.textContent,action.href]=programs[index];
   }
-  action.querySelector('b').textContent=['#ace','#pho-king'].includes(action.hash)?'→':'↗';
+  showListings(index);
+  action.querySelector('b').textContent=routes[action.hash]?'→':'↗';
 }
 topics.forEach((button,i)=>button.onclick=()=>{
   showTopic(i);
-  if(still && scene==='king')draw(start+6000);
-  if(!motion.matches)description.animate([{opacity:.15,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:320});
+  if(still)draw(start+6000);
+  if(!motion.matches)(description.hidden?listings:description).animate([{opacity:.15,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:320});
 });
 about.onscroll=()=>about.classList.toggle('scrolled',about.scrollTop>15);
 
-function currentPage(){
-  if(location.hash==='#pho-king')return 'king';
-  if(location.hash==='#ace')return 'ace';
-  if(location.hash==='#about')return 'about';
-  return 'home';
-}
-const titles={home:'House of Vietnam',about:'About',ace:'Anh Chị Em',king:'Phở King'};
+function currentPage(){return routes[location.hash]||'home'}
+const titles={home:'House of Vietnam',about:'About',ace:'Anh Chị Em',king:'Phở King',culture:'Culture Night',staff:'Staff'};
+const pages={
+  about:['',aboutEyebrow,aboutHeading],
+  ace:['festival','UCSB VSA · ACE Mentorship','Anh <em>Chị</em> Em'],
+  king:['pageant','UCSB VSA · Men’s pageant · Est. 2002','Phở <em>King</em>'],
+  culture:['culture','UCSB VSA · Vietnamese Culture Night','Culture <em>Night</em>'],
+  staff:['staff','UCSB VSA · 2026–27 Board','Our <em>Staff</em>']
+};
 let scene=currentPage(),destination=scene;
 let travel=scene==='home'?0:1;
-let festivalMix=scene==='ace'?1:0,kingMix=scene==='king'?1:0;
+const weights={ace:0,king:0,culture:0,staff:0};
+const views=Object.keys(weights);
+function pinView(page){
+  for(const key of views)weights[key]=Number(key===page);
+}
+function prepareView(page){
+  if(page==='ace')prepareFestival();
+  if(page==='king')playhouse();
+  if(page==='culture'||page==='staff')prepareShore(page);
+}
+pinView(scene);
 let moving=false,arrival=-10,returnTime=null,previousTime=null,returnFocus;
 function displayPage(){
   const arrived=!moving && scene!=='home';
@@ -1101,11 +1214,10 @@ function displayPage(){
   about.inert=!arrived;
   for(const item of homeItems)item.inert=away;
   if(arrived){
-    const ace=scene==='ace',king=scene==='king';
-    about.classList.toggle('pageant',king);
-    about.classList.toggle('festival',ace);
-    eyebrow.textContent=king?'UCSB VSA · Men’s pageant · Est. 2002':ace?'UCSB VSA · ACE Mentorship':aboutEyebrow;
-    introTitle.innerHTML=king?'Phở <em>King</em>':ace?'Anh <em>Chị</em> Em':aboutHeading;
+    const [style,label,heading]=pages[scene];
+    for(const key of views)about.classList.toggle(pages[key][0],style===pages[key][0]);
+    eyebrow.textContent=label;
+    introTitle.innerHTML=heading;
     showTopic(selected[scene]);
     about.scrollTop=0;
     introTitle.focus({preventScroll:true});
@@ -1117,8 +1229,7 @@ function settle(t){
   moving=false;
   scene=destination;
   travel=scene==='home'?0:1;
-  festivalMix=scene==='ace'?1:0;
-  kingMix=scene==='king'?1:0;
+  pinView(scene);
   if(scene==='home')returnTime=t;
   else arrival=t;
   displayPage();
@@ -1126,24 +1237,20 @@ function settle(t){
 function route(){
   const target=currentPage();
   if(target===destination)return;
-  if(target==='ace')prepareFestival();
-  if(target==='king')playhouse();
+  prepareView(target);
   moving=true;
   destination=target;
-  if(travel===0){
-    festivalMix=target==='ace'?1:0;
-    kingMix=target==='king'?1:0;
-  }
+  if(travel===0)pinView(target);
   toggleMenu(false);
   if(still){
     settle(-10);
     draw(start+6000);
   }else displayPage();
 }
-for(const link of [signs[0],signs[1],signs[2],document.querySelector('main>section a'),action]){
+for(const link of [...signs,document.querySelector('main>section a'),action]){
   link.addEventListener('click',event=>{
     if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button)return;
-    if(!['#about','#ace','#pho-king'].includes(link.hash))return;
+    if(!routes[link.hash])return;
     event.preventDefault();
     if(scene==='home')returnFocus=link;
     try{
@@ -1184,10 +1291,9 @@ function advance(t){
     travel=approach(travel,goal,elapsed/(goal?2.35:2));
   }
   if(goal && travel===1){
-    festivalMix=approach(festivalMix,destination==='ace'?1:0,delta/1.78);
-    kingMix=approach(kingMix,destination==='king'?1:0,delta/1.78);
+    for(const key of views)weights[key]=approach(weights[key],Number(key===destination),delta/1.78);
   }
-  const ready=!goal||(festivalMix===(destination==='ace'?1:0) && kingMix===(destination==='king'?1:0));
+  const ready=!goal||views.every(key=>weights[key]===Number(key===destination));
   if(travel===goal && ready && moving)settle(t);
 }
 // Trung Thu village, built on first visit. The static layers move at
@@ -2067,6 +2173,382 @@ function landscape(t,wind,pan,age){
   }
   ctx.restore();
 }
+// Culture Night and Staff share the moon and water, each with its own shoreline.
+const shores={};
+function prepareShore(id){
+  if(shores[id])return;
+  const campus=id==='staff';
+  const short=matchMedia('(max-height:740px)').matches;
+  const unit=compact?Math.min(w/632,h/(short?1470:campus?1420:1250)):Math.min(w/1320,h/825);
+  const cx=w*(compact?.5:.738);
+  const cy=h*(compact?(short?.79:campus?.762:.73):.53);
+  const left=-cx/unit,right=(w-cx)/unit,top=-cy/unit,bottom=(h-cy)/unit;
+  const bg=layer();
+  bg.translate(cx,cy);bg.scale(unit,unit);
+  const water=campus?78:96,mx=campus?-211:-26,my=campus?-33:-99,mr=campus?66:161;
+  const set=shores[id]={cx,cy,unit,left,right,top,bottom,water,mx,sky:bg.canvas,
+    x:cx+unit*(campus?-115:214),y:cy+unit*(campus?-115:112)};
+  seed=campus?93106:1998;
+  bg.fillStyle=silk(bg,0,Math.max(-525,top),0,water,'#08051d',campus?'#171541':'#201548',
+    campus?'#38487f':'#6a3d7e',campus?'#f39d86':'#ee8d92');
+  bg.fillRect(left-2,top-2,right-left+4,water-top+4);
+  halo(bg,mx,my,mr*2.1,'#ffb77872');
+  for(let i=0;i<1150;i++){
+    dot(bg,left+random()*(right-left),top+random()*(water-top),random()**3*1.28+.24,'#fff6ee85');
+  }
+  bg.drawImage(moon,mx-mr,my-mr,mr*2,mr*2);
+  if(!campus){
+    for(const r of [mr+8,mr+14]){
+      bg.beginPath();bg.arc(mx,my,r,0,tau);bg.strokeStyle='#ffca866d';bg.lineWidth=1;bg.stroke();
+    }
+  }
+  for(let j=0;j<4;j++){
+    bg.beginPath();bg.moveTo(left,water);
+    for(let x=left;x<=right+5;x+=3){
+      const peak=campus?37:66+45*(1-Math.exp(-x*x/34000));
+      const y=water-peak*(1-j*.21)*(.92+.32*Math.sin(x*.023+j)+.24*Math.sin(x*.046+j)+.11*Math.cos(x*.078))+random()*4;
+      bg.lineTo(x,y);
+    }
+    bg.lineTo(right+6,water+2);bg.fillStyle=['#82467170','#5430648f','#291d50be','#17163b'][j];bg.fill();
+  }
+  if(campus)skyline(bg,water);
+  bg.fillStyle=silk(bg,0,water,0,bottom,'#86507a',campus?'#2e436a':'#482955','#211438','#090821');
+  bg.fillRect(left-2,water,right-left+4,bottom-water+3);
+  for(let i=0;i<2400;i++){
+    const u=random(),x=left+random()*(right-left);
+    bg.fillStyle=i%3?'#11083442':'#ffcfaf46';
+    bg.fillRect(x,water+u*(bottom-water),(3+random()*34)*(.3+u),.5+u*.94);
+  }
+  for(let i=0;i<16000;i++){
+    bg.fillStyle=i%2?'#14081712':'#ffebc815';
+    bg.fillRect(left+random()*(right-left),top+random()*(bottom-top),1,1.2);
+  }
+  if(campus)buildGathering(set);
+}
+function shoreScene(c,id,t,wind,age,opening){
+  const set=shores[id];
+  const {cx,cy,unit,left,top,water,mx,bottom}=set;
+  c.save();c.translate(cx,cy);c.scale(unit,unit);
+  c.drawImage(set.sky,left,top+50*(1-opening),w/unit,h/unit);
+  for(let i=0;i<160;i++){
+    const u=(i*.6177)%1;
+    const y=water+u*(bottom-water);
+    const x=mx+Math.sin(i*65)*Math.sin(i*1.5)*(.5+u)*144+8*Math.sin(i+t*.83);
+    c.fillStyle=i%3?'#ffd49d74':'#fff8bc9c';
+    c.fillRect(x,y+Math.sin(i*2+t)*2,3+u*14+3*Math.sin(t+i),.7+u*1.3);
+  }
+  for(let i=0;i<73;i++){
+    const x=357*Math.sin(236*i)+9*Math.sin(i+t*.6);
+    const y=water-((i*.772+t*.023)%1)*540;
+    const b=.5+.5*Math.sin(t*1.3+3*i);
+    halo(c,x,y,8*b+.05,'#ffcc8862');dot(c,x,y,.4+b*1.33,'#fff5caa9');
+  }
+  c.translate(0,(1-opening)*305);
+  if(id==='staff')gathering(c,set,t,wind,age);
+  else performanceNight(c,set,t,wind,age,opening);
+  c.restore();
+}
+// Pleats have a common pivot at the dancer's hand.
+function silkenFan(c,rotation,spread){
+  c.save();c.rotate(rotation-spread/2);
+  const n=24,step=spread/n;
+  const colors=[0,1].map(i=>silk(c,0,-18,0,-103,'#8d224e',i?'#ec6771':'#d93b65',i?'#ffe7b7':'#ffad94','#ad245b'));
+  for(let i=0;i<n;i++){
+    const r=i%2?98:103,next=i%2?103:98;
+    c.beginPath();c.moveTo(0,-18);c.lineTo(0,-r);
+    c.lineTo(Math.sin(step)*next,-Math.cos(step)*next);c.lineTo(Math.sin(step)*18,-Math.cos(step)*18);
+    c.closePath();c.fillStyle=colors[i%2];c.fill();
+    c.strokeStyle='#ffc587';c.lineWidth=.68;c.stroke();
+    if(i%2===0){
+      motif(c,'M0 4 L0 -51',null,'#63233f',2.6);
+      motif(c,'M0 4 L0 -51',null,'#f9b569',1);
+      dot(c,0,-84,2,'#fff5c1');
+    }
+    c.rotate(step);
+  }
+  pearl(c,0,0,4);c.restore();
+}
+function fanDancer(c,t,wind,spread){
+  const tunic=silk(c,-26,0,24,0,'#641336','#be244a','#f46068','#842152','#441745');
+  const skin=silk(c,-33,-122,5,-104,'#ffa379','#bb585c','#642540');
+  // Two silk panels trail behind the turn of the áo dài.
+  const trail=wind*14;
+  motif(c,'M10 -26 C71 4 99 '+(97+trail)+' 177 47 Q121 '+(163+trail)+' 0 10Z',
+    silk(c,0,0,155,30,'#771235','#e63656','#ff897a','#e3325866'),'#ffd28d',1);
+  motif(c,'M8 -26 Q27 16 100 '+(48+trail)+' Q57 66 2 20Z','#fc846897');
+  motif(c,'M-20 -16 Q-23 48 -73 88 L-50 98 Q-2 57 4 8 L20 97 L51 101 Q25 33 16 -15Z',
+    silk(c,-49,0,43,0,'#6f4160','#ffe4bb','#be888b','#fff1c3','#855176'));
+  motif(c,'M-67 86 Q-85 88 -95 103 Q-75 104 -56 93 M24 95 Q23 101 12 107 L45 107 L43 98','#501632');
+  motif(c,'M-13 -17 Q-29 47 -107 '+(48+trail)+' Q-19 113 13 -8Z',tunic,'#f6af62',1.4);
+  motif(c,'M-17 -89 Q-24 -93 -26 -102 L-30 -106 L-26 -112 Q-24 -137 -4 -132 Q14 -128 4 -104 L3 -88 L11 -80 L-16 -72Z',skin);
+  motif(c,'M-14 -84 L-16 -97 L-7 -99 L-1 -84','#d67368');
+  // Hair, a crescent of gold and a blossom tucked into the bun.
+  motif(c,'M-27 -116 Q-24 -146 1 -134 Q18 -130 13 -112 Q9 -98 28 -79 Q31 -59 69 -58 Q26 -41 9 -71 L-4 -101 L-9 -119 Q-19 -117 -27 -116','#190d29');
+  dot(c,11,-131,11,'#190d29');
+  motif(c,'M-19 -133 Q2 -132 7 -113 M-24 -113 L-20 -113',null,'#943750',1.4);
+  for(let i=0;i<5;i++)dot(c,6+3*Math.cos(i*tau/5),-124+3*Math.sin(i*tau/5),2.7,'#ff7265');
+  motif(c,'M-26 -112 Q-22 -109 -19 -112 M-25 -101 L-21 -102',null,'#3c142a',1.25);
+  motif(c,'M-27 -114 L-30 -106 L-26 -104 M-26 -100 L-19 -95',null,'#ffc391',.95);
+  pearl(c,6,-124,2);pearl(c,-9,-106,2);
+  // The wrists turn independently, so each fan follows its own arc.
+  for(const side of [-1,1]){
+    const a=side<0?-2.28+.12*Math.sin(t*1.1):.36+.16*Math.cos(t*1.25);
+    c.save();c.translate(side<0?-12:9,-77);c.rotate(a);
+    motif(c,'M0 -10 Q29 -7 49 -6 L83 -8 L83 4 L41 8 Q20 12 0 9Z',tunic,'#ff926d',1);
+    motif(c,'M36 7 Q60 13 81 6 L77 37 Q61 13 36 7','#dc3554b0');
+    motif(c,'M80 -8 L96 -6 L103 -11 L106 -3 L101 2 L83 3Z','#ca685d');
+    c.translate(101,-5);
+    silkenFan(c,(side<0?1.84:.55)+wind*.13,spread);
+    c.restore();
+  }
+  motif(c,'M-19 -95 L-2 -96 L0 -86 Q17 -84 17 -73 L13 -43 Q31 -2 59 79 Q19 81 -5 65 Q-20 8 -21 -18 L-16 -52 Q-29 -71 -17 -86Z',tunic,'#f59764',1.2);
+  motif(c,'M-17 -89 L-2 -91 M-19 -82 Q7 -66 12 -39 Q11 13 47 76 M-14 58 Q9 76 51 70',null,'#ffe294',1.4);
+  for(let j=0;j<9;j++){
+    const x=j*2.5-3,y=16+Math.sin(j)*7+j*5;
+    for(let k=0;k<5;k++)dot(c,x+3*Math.cos(k*tau/5),y+3*Math.sin(k*tau/5),1.75,'#ffda86a3');
+  }
+}
+function lotus(c,x,y,s,bloomed){
+  c.save();c.translate(x,y);c.scale(s,s);
+  oval(c,0,4,79,9,'#0f0a27b0');
+  oval(c,-4,0,70,8,silk(c,-60,0,63,0,'#143744','#459388','#124056'));
+  halo(c,0,-18,75,'#ff829954');
+  for(const i of [0,-1,1,-2,2,-3,3,-4,4,-5,5]){
+    const angle=i*(.067+.19*bloomed);
+    c.save();c.rotate(angle);
+    c.scale(i<0?-.92:.92,1-Math.abs(i)*.056);
+    motif(c,'M0 0 C-28 -13 -13 -48 0 -65 Q29 -21 0 0',
+      silk(c,-10,-54,7,0,'#ffbed1','#fc6797','#c83271','#682057'),'#ffd0a8',1);
+    motif(c,'M0 -2 Q-10 -25 0 -60',null,'#fff5ac72',.85);
+    c.restore();
+  }
+  for(let i=-2;i<=2;i++){
+    c.save();c.rotate(i*.52);
+    motif(c,'M0 1 Q-18 -6 0 -27 Q19 -8 0 1',silk(c,0,-24,0,0,'#ffb8bf','#de3874'),'#ffbfbe',.8);
+    c.restore();
+  }
+  for(let i=0;i<12;i++)dot(c,Math.cos(i*2.4)*15,-7+6*Math.sin(i*2.4),2.6,'#ffdb83');
+  c.restore();
+}
+function performanceNight(c,set,t,wind,age,opening){
+  const spread=.28+2.18*ease((opening-.3)/.68)+.08*wind;
+  for(let j=0;j<14;j++){
+    const x=355*Math.sin(j*43.6)+11*Math.sin(t*.44+j),y=109+((j*.618)%1)*136;
+    const r=6+j%4*2;
+    if(Math.abs(x)<90 && y<131)continue;
+    halo(c,x,y-r,4*r,'#ff935988');
+    oval(c,x,y,r*1.3,3,'#f17a52');oval(c,x,y-r*.57,3,r*.74,'#fff5b1');
+    oval(c,x,y+9,r,1.5,'#ffbf7c95');
+  }
+  oval(c,-18,107,123,9,'#201333');oval(c,-18,105,123,4,'#ffad8c');
+  c.save();c.translate(-18,212);c.scale(1,-.98);c.globalAlpha=.18;
+  c.beginPath();
+  for(let i=0;i<42;i++)c.rect(-185+i%3*5,100-i*5,370,2+Math.sin(i+t*1.8));
+  c.clip();fanDancer(c,t,wind,spread);c.restore();
+  c.save();c.translate(-18,0);fanDancer(c,t,wind,spread);c.restore();
+  for(let i=0;i<22;i++){
+    const u=(i*.713+t*.083)%1;
+    c.save();c.translate(280*Math.sin(i*25)+40*Math.cos(u*6+i),-300+u*570);
+    c.rotate(i+u*9);c.globalAlpha*=.77*Math.sin(Math.PI*u);
+    oval(c,0,0,2+2*Math.sin(u*12+i),8,'#ffacc1');c.restore();
+  }
+  const plants=[[-252,188,1],[-184,220,.66],[72,245,.84],[266,243,.62],[214,165,1]];
+  for(const [x,y,s] of plants){
+    const b=x===214?.42+.58*ease(age/.89):ease((age-.002*Math.abs(x-214))/.77);
+    lotus(c,x,y,s,b);
+    for(let i=1;i<=3;i++)oval(c,x+6*Math.sin(i+t),y+i*8,39*s/i,1.1,'#ffa1c67a');
+  }
+}
+// The campus skyline is a stylized view across the lagoon.
+function skyline(c,y){
+  c.save();c.translate(-165,y);
+  c.fillStyle='#211738';c.fillRect(-21,-109,36,114);
+  c.fillStyle='#6f425a';c.fillRect(-20,-110,10,108);
+  c.fillStyle='#efab7e';c.fillRect(-21,-109,2,105);
+  for(let i=-1;i<=1;i++){
+    c.fillStyle='#100d2c';c.fillRect(i*8-4,-100,4,71);
+    c.fillStyle='#ef9c63';c.fillRect(i*8-4,-95,2,13);
+  }
+  c.fillStyle='#2b1c42';c.fillRect(-23,-113,40,5);
+  c.fillStyle='#ffa673';c.fillRect(-22,-114,38,1);
+  for(let j=-10;j<14;j++){
+    const x=j*41,h=13+random()*22;
+    c.fillStyle=j%2?'#211938':'#17152e';c.fillRect(x,-h,44,h+1);
+    c.fillStyle='#fdac7377';c.fillRect(x,-h,41,1);
+    for(let k=1;k<7;k++)if(random()<.58){
+      c.fillStyle=random()<.45?'#ffd384':'#b45c5d';c.fillRect(x+5*k,-h+5,3,4);
+    }
+    if(j%3===1){
+      c.save();c.translate(x+16,-h);
+      motif(c,'M-1 2 Q-4 -23 4 -49 L6 -49 Q0 -27 3 2','#140e27');
+      c.translate(5,-48);
+      for(let k=0;k<9;k++){
+        c.rotate(.72);
+        motif(c,'M0 0 Q10 -12 23 -3 L18 -4 L19 -2 L13 -4 L12 -2 L9 -3 L9 -1Z','#140e27');
+      }
+      c.restore();
+    }
+  }
+  c.restore();
+}
+const lights=[[-115,-122,31],[68,-94,30],[183,-176,29],[-216,-201,24]];
+function buildGathering(set){
+  const {cx,cy,unit,left,right,bottom}=set;
+  const c=layer();c.translate(cx,cy);c.scale(unit,unit);
+  c.fillStyle=silk(c,0,103,0,bottom,'#422044','#211732','#0c061d');
+  c.beginPath();c.moveTo(left,bottom);
+  const edge=x=>156-58*Math.sin(x*.005)+7*Math.cos(x*.019);
+  for(let x=left;x<right+10;x+=6)c.lineTo(x,edge(x));
+  c.lineTo(right+5,bottom+4);c.fill();
+  const flowers=[];
+  function limb(points){
+    let distance=0;
+    const nodes=points.map(([x,y,r],i)=>{
+      if(i)distance+=Math.hypot(x-points[i-1][0],y-points[i-1][1]);
+      return {x,y,r,distance};
+    });
+    paintLimb(c,nodes,nodes[0].r,1);
+  }
+  const boughs=[
+    [[397,171,92],[289,115,68],[257,50,53],[274,-70,43],[233,-154,39],[160,-219,29],[32,-258,22],[-70,-221,16],[-148,-237,12],[-233,-259,9],[-346,-230,2]],
+    [[272,-62,33],[310,-129,26],[303,-245,19],[265,-299,14],[164,-331,6],[136,-354,2]],
+    [[233,-154,29],[141,-160,19],[68,-187,13],[-8,-144,5],[-58,-152,1]],
+    [[33,-255,17],[-26,-312,11],[-87,-306,6],[-167,-366,1]],
+    [[-147,-237,12],[-215,-282,8],[-306,-296,2]],
+    [[162,-220,18],[136,-278,9],[47,-332,4],[-24,-350,2]]
+  ];
+  boughs.forEach(limb);
+  for(const b of boughs){
+    for(const [x,y] of b){
+      if(y>-136)continue;
+      for(let j=0;j<4;j++){
+        const a=j*.85-2.85+random()*.6;
+        const X=x+Math.cos(a)*(28+random()*36),Y=y+Math.sin(a)*(26+random()*52);
+        limb([[x,y,4],[(x+X)*.5+6,(y+Y)*.5,2],[X,Y,.8]]);
+        for(let k=0;k<6;k++){
+          const q=k*tau/6+random()*.35;
+          flowers.push({node:{x:X,y:Y},dx:17*Math.cos(q),dy:14*Math.sin(q),
+            rotation:q,tilt:.6+random()*.4,leaf:k%3===0,light:1.5,lilac:j%2===1,
+            birth:-1,size:7+random()*11});
+        }
+      }
+    }
+  }
+  set.sprays=[];
+  for(const flower of flowers){
+    if(flower.rotation<.36 && flower.node.y<-187){
+      flower.birth=.12+Math.abs(flower.node.x+115)*.003;
+      flower.gold=flower.node.x<0;
+      set.sprays.push(flower);continue;
+    }
+    if(Math.hypot(flower.node.x+115,flower.node.y+161)>49)bloom(c,flower,1);
+  }
+  for(let i=0;i<2900;i++){
+    const x=random()*(right-left)-cx/unit;
+    const y=edge(x)+random()*(bottom-edge(x)+12);
+    c.strokeStyle=i%4?'#150f2696':'#efa36d49';c.lineWidth=1;
+    c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x-2,y-6,x+random()*11-5,y-6-random()*9);c.stroke();
+    if(i%23===0)dot(c,x,y-11,1.9,'#fdaf85');
+  }
+  // Friends watching the campus lights from the bluff.
+  for(let i=0;i<6;i++){
+    const x=-107+i*37,y=edge(x)+16;
+    c.save();c.translate(x,y);c.rotate((i%2?1:-1)*.09);
+    const color=['#743453','#303052','#8c4b45','#412449','#774356','#31325a'][i];
+    const cloth=silk(c,-20,-37,13,1,'#ef9d76',color,'#17112a');
+    softShadow(c,3,2,44,7,.9);
+    motif(c,'M-21 0 Q-24 -14 -16 -32 Q-12 -42 -6 -40 L6 -40 Q19 -37 20 -17 L23 0Z',cloth);
+    motif(c,'M-14 -32 L-23 -14 L-26 3 M14 -30 L21 -14 L24 3',null,color,7);
+    motif(c,'M-18 -27 L-25 1 M-12 -7 L4 -9 M-11 -16 L-9 -24',null,'#ffbc915e',1.4);
+    motif(c,'M-18 1 Q0 7 19 1 L10 10 L-12 10Z','#16132e');
+    dot(c,0,-49,12,'#140d22');
+    if(i%2===0)motif(c,'M-12 -52 Q-12 -39 -17 -20 Q-3 -15 12 -27 L10 -54Z','#160f26');
+    if(i===2)dot(c,6,-59,7,'#140d22');
+    motif(c,'M-16 -32 Q-7 -39 -10 -43 Q-16 -56 -4 -60',null,'#ffb979a8',1.3);
+    c.restore();
+  }
+  for(const [i,[x,y]] of lights.entries()){
+    const start=[-229,-187,-198,-254][i];
+    c.fillStyle='#e2a068';c.fillRect(x-1,start,2,y-start+2);
+  }
+  set.tree=c.canvas;
+}
+function silkLamp(c,r,wind,power,i){
+  c.save();c.rotate(wind*.04+.018*Math.sin(i+wind*2));c.scale(r,r);
+  const shade=['#e55731','#e44c78','#e88025','#bc4c81'][i];
+  halo(c,0,1.2,3.6,shade+'66');
+  c.translate(0,1.22);
+  oval(c,0,0,1,1.12,silk(c,-1,0,1,0,'#68172e',shade,'#ffdf83',shade,'#751c3c'));
+  c.save();c.clip();
+  for(let n=-3;n<=3;n++)motif(c,'M'+n*.11+' -1.17 C'+n*.4+' -.66 '+n*.4+' .66 '+n*.11+' 1.17',null,'#682238a0',.036);
+  c.globalAlpha*=.65*(1-power);c.fillStyle='#21102d';c.fillRect(-1,-1.2,2,2.4);
+  c.restore();
+  for(const y of [-1.12,1.06]){
+    c.fillStyle='#612546';c.fillRect(-.38,y-.07,.76,.15);
+    c.fillStyle='#ffcb77';c.fillRect(-.4,y,.8,.045);
+  }
+  for(let j=0;j<10;j++){
+    c.save();c.rotate(tau*j/10);
+    motif(c,'M0 0 Q-.22 -.25 0 -.56 Q.22 -.25 0 0',null,'#fff1abac',.028);
+    c.restore();
+  }
+  if(power>.02)halo(c,0,0,1.12,'#fff196bb');
+  c.rotate(-wind*.064);
+  motif(c,'M0 1.12 L0 1.62',null,'#ffbd72',.04);
+  dot(c,0,1.45,.11,'#fca83b');
+  motif(c,'M-.09 1.6 L-.15 2.48 L.14 2.48 L.09 1.6Z',shade);
+  c.restore();
+}
+function gathering(c,set,t,wind,age){
+  for(let i=0;i<60;i++){
+    const x=319*Math.sin(i*2.48),y=83+((i*.82)%1)*64;
+    oval(c,x,y+Math.sin(t*1.8+i)*1.5,3+2*Math.sin(t+i),.72,'#ffb15591');
+  }
+  c.drawImage(set.tree,set.left,set.top,w/set.unit,h/set.unit);
+  for(const f of set.sprays){
+    const elapsed=age-f.birth;
+    if(elapsed<0)continue;
+    if(elapsed<.8){bloom(c,f,age);continue}
+    f.sprite??=bloomSprite(f);
+    c.save();c.translate(f.node.x,f.node.y);
+    c.rotate(.077*wind+.055*Math.sin(1.9*t+f.node.x));
+    c.drawImage(f.sprite,-f.sprite.width/2,-f.sprite.height/2);c.restore();
+  }
+  if(compact){
+    c.fillStyle=silk(c,0,-350,0,-252,'#0d071fff','#140c3099','#160c2500');
+    c.fillRect(set.left,set.top,w/set.unit,-252-set.top);
+  }
+  lights.forEach(([x,y,r],i)=>{
+    c.save();c.translate(x,y);
+    const active=selected.staff===i;
+    const power=ease((age-i*.21)/.56)*(active?1:.33);
+    if(power>.02){
+      c.save();c.globalAlpha=power;
+      halo(c,0,r,r*(active?4.8:3.6),'#ff974a96');c.restore();
+    }
+    silkLamp(c,r,wind,power,i);
+    if(active && power>0){
+      glint(c,r*.46,r*1.34,power*(6+Math.sin(t*2)*2));
+      for(let k=0;k<5;k++){
+        const phase=(t*.43+k*.2)%1;
+        dot(c,1.42*r*Math.sin(2.4*k+phase),r*(2.4-phase*3),1.7*Math.sin(phase*Math.PI)*power,'#ffde86');
+      }
+    }
+    c.restore();
+  });
+  for(let i=0;i<17;i++){
+    const u=(i*.53+t*.059)%1;
+    c.save();c.translate(287*Math.sin(i*76)+wind*11+28*Math.sin(u*7),-245+u*470);
+    c.rotate(i+u*10);c.globalAlpha=Math.sin(Math.PI*u)*.76;
+    c.drawImage(petals[i%2?4:2],-4,-7,8,14);c.restore();
+  }
+  for(let i=0;i<43;i++){
+    const x=300*Math.sin(i*39)+9*Math.sin(i+t),y=151+(i*37)%130+8*Math.cos(i+t*.84);
+    const light=.5+.49*Math.sin(i*17+t*1.66);
+    halo(c,x,y,11*light,'#ffe9786a');dot(c,x,y,light*2,'#ffeb9f');
+  }
+}
+
 function draw(now){
   const t=(now-start)/1000;
   if(!still)frame=requestAnimationFrame(draw);
@@ -2082,17 +2564,18 @@ function draw(now){
   const homeX=x0+scale*(wind*5+3*Math.sin(.66*t));
   const homeY=y0+scale*(3*Math.sin(t*1.9)+5*ripple);
   const zoom=1.025+.038*land+.097*growth+.005*Math.sin(t*.83);
-  const kingFlight=kingMix>0 && kingMix<1;
-  const crossing=kingFlight || (festivalMix>0 && festivalMix<1);
-  const phase=crossing && travel===1?(kingFlight?kingMix:festivalMix):travel;
-  const royal=ease(kingMix);
-  const mix=ease(festivalMix);
+  const transition=views.find(key=>weights[key]>0 && weights[key]<1);
+  const crossing=!!transition;
+  const phase=crossing && travel===1?weights[transition]:travel;
+  const royal=ease(weights.king),mix=ease(weights.ace);
+  const culture=ease(weights.culture),staff=ease(weights.staff);
+  const fullScene=royal+culture+staff;
   const airborne=Math.sin(Math.PI*phase);
   const rest=.64+.16*Math.sin(t*1.94)+.18*Math.sin(t*4.2)**5;
   const flight=Math.max(1-land,ease(airborne*3));
   const perched=royal*pan*(1-flight);
   const flap=(.53+.43*Math.cos(25*t))*flight+rest*(1-flight)*(1-.23*perched);
-  if(royal*pan<1)atmosphere(t,pan,mix);
+  if(fullScene*pan<1)atmosphere(t,pan,mix);
   const driftX=pan*w*(.48-1.52*royal),driftY=-pan*h*1.16*(1-royal);
   if(pan<1){
     ctx.save();
@@ -2110,9 +2593,9 @@ function draw(now){
     ctx.save();ctx.translate(driftX,driftY);navigation(t,wind);ctx.restore();
   }
   // Dissolve the landscape while the moon and butterfly move to the next perch.
-  if(travel>0 && mix+royal<1){
+  if(travel>0 && mix+fullScene<1){
     ctx.save();
-    ctx.globalAlpha=1-mix-royal;
+    ctx.globalAlpha=1-mix-fullScene;
     landscape(t,wind,pan,scene==='about'?t-arrival:-1);
     ctx.restore();
   }
@@ -2142,10 +2625,24 @@ function draw(now){
       ctx.restore();
     }
   }
-  const groveMix=Math.max(0,1-mix-royal);
-  const landingX=groveMix*perch.x+(mix?mix*festivalPerch.x:0)+(royal?royal*(theatre.cx+83*theatre.unit):0);
-  const landingY=groveMix*perch.y+(mix?mix*festivalPerch.y:0)+(royal?royal*(theatre.cy-163*theatre.unit):0);
-  const unit=groveMix*treeUnit+(mix?mix*vs:0)+(royal?royal*theatre.unit*.65:0);
+  const groveMix=Math.max(0,1-mix-fullScene);
+  let landingX=groveMix*perch.x+(mix?mix*festivalPerch.x:0)+(royal?royal*(theatre.cx+83*theatre.unit):0);
+  let landingY=groveMix*perch.y+(mix?mix*festivalPerch.y:0)+(royal?royal*(theatre.cy-163*theatre.unit):0);
+  let unit=groveMix*treeUnit+(mix?mix*vs:0)+(royal?royal*theatre.unit*.65:0);
+  for(const id of ['culture','staff']){
+    const weight=id==='culture'?culture:staff;
+    if(!weight)continue;
+    const set=shores[id],age=scene===id?t-arrival:-1;
+    landingX+=weight*set.x;landingY+=weight*set.y;unit+=weight*set.unit*.72;
+    const k=pan*weight;
+    if(k===1)shoreScene(ctx,id,t,wind,age,1);
+    else if(k>0){
+      stage.clearRect(0,0,w,h);
+      shoreScene(stage,id,t,wind,age,k);
+      ctx.save();ctx.globalAlpha=ease(k);
+      ctx.drawImage(stage.canvas,0,0);ctx.restore();
+    }
+  }
   const u=ease(travel);
   const altitude=compact?Math.min(h*.2,w*.36):h*.335;
   const initialX=(1-land)*w*(.14*Math.cos(t*4.6)+(compact ? .024 : -.065));
@@ -2197,9 +2694,9 @@ function setup(){
   setupSigns();
   buildGrove();
   village=festivalHills=canopy=null;
-  if(destination==='ace')prepareFestival();
   theatre=null;
-  if(destination==='king')playhouse();
+  delete shores.culture;delete shores.staff;
+  prepareView(destination);
   toggleMenu(false);
   play(motion.matches);
 }
