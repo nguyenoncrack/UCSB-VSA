@@ -3173,6 +3173,198 @@ function landscape(t,wind,pan,age){
 }
 // Culture Night and Staff share the moon and water, each with its own shoreline.
 const shores={};
+// Culture Night. Paint the fine metalwork, riverside and blossom wood once.
+function lotusMoon(c,x,y,r){
+  c.save();c.translate(x,y);
+  for(const radius of [r+5,r+10,r+32,r+35,r+54]){
+    c.beginPath();c.arc(0,0,radius,0,tau);
+    c.strokeStyle=radius>200?'#ffd19a35':'#ffdc9882';c.lineWidth=radius===r+32?1.6:.8;c.stroke();
+  }
+  for(let i=0;i<72;i++){
+    c.rotate(tau/72);
+    motif(c,'M-7 -172 L0 -188 L7 -172 L0 -178Z','#ffbf663d','#ffdb9b99',.8);
+    if(i%3===0){
+      motif(c,'M-24 -193 Q-9 -196 0 -219 Q9 -196 24 -193 M-14 -193 L0 -206 L14 -193',null,'#ffcf8b88',1);
+      dot(c,0,-200,2.3,'#ffeaba');dot(c,0,-219,1.5,'#ffd88b');
+    }
+  }
+  c.restore();
+}
+function riverBridge(c,set){
+  c.save();c.translate(-22,95);
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1);c.translate(92,0);
+    for(let i=0;i<105;i++){
+      const x=random()*437,y=-4-random()*6;
+      const height=3+random()*12;
+      c.fillStyle=i%2?'#251635':'#381d42';c.fillRect(x,y-height,14,height+15);
+      for(let k=0;k<3;k++)dot(c,x+4*k,y-3,random()*1.7,'#ffc171b9');
+    }
+    // The rail and the lanterns follow the same arc as the stonework.
+    for(let k=0;k<4;k++){
+      c.save();c.translate(10+126*k,0);
+      motif(c,'M0 3 L0 -11 Q63 -69 126 -11 L126 3 L111 3 C98 -36 28 -36 15 3Z','#291333','#ffad7185',1.3);
+      motif(c,'M0 -12 Q63 -70 126 -12 M0 -17 Q63 -75 126 -17',null,'#ed965bb0',1.2);
+      motif(c,'M0 -23 Q63 -81 126 -23',null,'#431834',3.7);
+      motif(c,'M0 -25 Q63 -83 126 -25',null,'#ffb57c',1);
+      for(let i=1;i<16;i++){
+        const q=i/16,x=126*q,y=-11-116*q*(1-q);
+        c.fillStyle='#3b1731';c.fillRect(x-1,y-13,2,14);
+        if(i%2){
+          halo(c,x,y+4,10,'#ff6b248b');
+          oval(c,x,y+4,2.1,3.3,'#ff9e51');dot(c,x,y+4,1.2,'#fff0ad');
+        }
+      }
+      c.restore();
+    }
+    for(let i=0;i<4;i++){
+      c.save();c.translate(10+126*i,0);
+      const size=i===(side<0?1:2)?1.09:i===0?.44:.65;
+      c.scale(size,size);
+      for(let j=0;j<(size>1?3:1);j++){
+        c.translate(0,-31);c.scale(.84,.97);
+        motif(c,'M-34 1 L-34 31 L34 31 L34 1Z',silk(c,-34,0,34,0,'#55213b','#ed6950','#ffc86c','#fa8059','#6b2332'));
+        for(let k=-4;k<=4;k++){
+          c.fillStyle='#3a1732';c.fillRect(k*8-1,0,2.6,33);
+        }
+        c.fillStyle='#1c1230';c.fillRect(-40,25,80,8);
+        motif(c,'M-57 -13 Q-45 0 -9 -16 L0 -27 L9 -16 Q45 0 57 -13 Q51 1 34 5 L-34 5 Q-51 1 -57 -13','#211331','#f7a163',1.6);
+        motif(c,'M-56 -11 Q-33 3 0 -13 Q33 3 56 -11 M-33 29 L33 29',null,'#ffbc889c',1);
+        for(const dx of [-38,38]){
+          halo(c,dx,11,21,'#ff6e3877');oval(c,dx,11,3.2,5,'#ffaf4f');dot(c,dx,11,1.8,'#fff5bf');
+        }
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+  c.restore();
+  // Mirror the shore in narrow, displaced strips.
+  for(let y=0;y<94;y+=2){
+    const row=set.cy+(set.water-1-y)*set.unit;
+    c.save();c.globalAlpha=.49*(1-y/94);
+    c.drawImage(c.canvas,0,row-2*set.unit,w,2*set.unit,set.left+Math.sin(y*44)*5,96+y*.85,w/set.unit,1.6);
+    c.restore();
+  }
+}
+function peachCanopy(c,set){
+  const edge=Math.max(set.right,355);
+  const boughs=[
+    [[edge+23,-236,44],[292,-268,32],[250,-296,24],[188,-304,20],[120,-341,14],[54,-334,9],[-5,-352,6],[-77,-343,2]],
+    [[250,-296,21],[190,-271,12],[153,-253,7],[104,-250,3],[76,-240,1]],
+    [[188,-304,18],[155,-375,11],[93,-402,6],[61,-394,1]],
+    [[292,-268,21],[283,-221,11],[303,-175,7],[268,-144,1]],
+    [[120,-341,9],[82,-306,6],[33,-293,3],[7,-303,1]]
+  ];
+  const twigs=[];
+  for(const branch of boughs){
+    let length=0;
+    paintLimb(c,branch.map(([x,y,r],i)=>{
+      if(i)length+=Math.hypot(x-branch[i-1][0],y-branch[i-1][1]);
+      return {x,y,r,distance:length};
+    }),branch[0][2],1);
+    for(const [x,y] of branch.slice(1)){
+      for(let j=0;j<3;j++){
+        const a=j*2.2+random(),l=17+random()*38;
+        const X=x+l*Math.cos(a),Y=y+l*.67*Math.sin(a);
+        motif(c,'M'+x+' '+y+' Q'+(x+3)+' '+Y+' '+X+' '+Y,null,'#33122b',2.3);
+        twigs.push([X,Y]);
+      }
+    }
+  }
+  set.buds=[];
+  for(const [x,y] of twigs){
+    for(let k=0;k<5;k++){
+      const a=k*2.4+random(),r=random()*22;
+      const f={node:{x,y},dx:r*Math.cos(a),dy:r*Math.sin(a),size:6+random()*9,
+        rotation:a,tilt:.62+random()*.39,light:1.8,lilac:k%4===0,leaf:k%3===0,birth:0};
+      if(k===2)set.buds.push(f);
+      else bloom(c,f,1);
+    }
+  }
+}
+function floatingKoi(c,t,i){
+  // Travel along a shallow ellipse. Point the head down the tangent and
+  // send a wave from the gills to the forked tail on every stroke.
+  const dir=i%2?-1:1,a=t*.26*dir+i*1.86;
+  const x=-20+205*Math.cos(a),y=283+46*Math.sin(a)+i*8;
+  const swish=Math.sin(3.6*t+i)*10;
+  c.save();c.translate(x,y);
+  c.rotate(Math.atan2(47*dir*Math.cos(a),-205*dir*Math.sin(a)));
+  c.scale(i===0?1:.76,.77);
+  c.globalAlpha*=.67;
+  const red=i===1?'#eeb34d':'#ff643f';
+  halo(c,0,0,48,'#ff82632a');
+  c.save();c.translate(-23,swish*.3);c.rotate(-swish*.05);
+  motif(c,'M3 -4 Q-8 -13 -26 -12 Q-19 -2 -9 0 Q-22 3 -27 14 Q-10 13 4 4Z','#ffba848f','#ffddaaaf',1);
+  c.restore();
+  for(const side of [-1,1]){
+    c.save();c.scale(1,side);
+    motif(c,'M8 5 Q5 17 -10 18 Q-11 10 -4 5','#ffce9eaf','#fee2ad',.7);c.restore();
+  }
+  const shape=new Path2D('M26 0 C24 -14 -4 -16 -25 '+(swish*.3-3)+' L-25 '+(swish*.3+3)+' C-5 16 24 14 26 0');
+  c.fillStyle=silk(c,0,-10,0,12,'#f79b8a','#ffebbf','#f3a277');c.fill(shape);
+  c.save();c.clip(shape);
+  for(const [x,y,r] of [[17,1,5],[-3,-5,8],[-13,6,6],[-22,-3,4]])dot(c,x,y,r,red);
+  for(let j=0;j<30;j++)dot(c,11-j%10*3,Math.floor(j/10)*5-5,.9,'#fff1b89c');
+  c.restore();
+  for(const dy of [-5,5])dot(c,18,dy,1.4,'#411a39');
+  c.restore();
+}
+function pad(c,x,y,r,angle){
+  c.save();c.translate(x,y);c.scale(r,r*.31);c.rotate(angle);
+  motif(c,'M0 0 L.86 -.45 C.41 -1.42 -1.34 -.81 -.98 .24 Q-.52 1.46 .78 .6 Q1 .43 .96 -.06Z',
+    silk(c,-1,-.5,.6,1,'#224458','#38817b','#194655','#131837'),'#77c8a688',.027);
+  for(let i=0;i<12;i++){
+    const a=.5+i*.45;
+    motif(c,'M0 0 Q.06 .04 '+.84*Math.cos(a)+' '+.8*Math.sin(a),null,'#9ac89657',.015);
+  }
+  oval(c,-.34,-.41,.046,.1,'#fff6c5bd');c.restore();
+}
+function nightOrnaments(c,set,t,wind){
+  for(const f of set.buds){
+    f.sprite??=bloomSprite(f);
+    c.save();c.translate(f.node.x,f.node.y);c.rotate(.1*wind+.07*Math.sin(t+f.rotation));
+    c.drawImage(f.sprite,-f.sprite.width/2,-f.sprite.height/2);c.restore();
+  }
+  for(const [x,y,drop,r,color] of [[207,-280,51,22,0],[255,-292,39,15,2],[283,-220,72,20,1]]){
+    c.save();c.translate(x,y);c.rotate(.032*wind+.032*Math.sin(t*1.48+x));
+    motif(c,'M0 0 V'+drop,null,'#f4bb74',1.3);c.translate(0,drop);
+    halo(c,0,r,r*3.8,'#ff814c5c');
+    silkLamp(c,r,wind,.86+.14*Math.sin(t*2+x),color);c.restore();
+  }
+  for(let j=0;j<3;j++)floatingKoi(c,t,j);
+  for(let i=0;i<16;i++){
+    const x=(i%2?1:-1)*(173+157*Math.sin(i*11.72)**2);
+    const y=282+Math.sin(i*13)*58+(i%3)*39;
+    pad(c,x,y,21+14*(1+Math.sin(i*4)),i+.13*wind);
+  }
+}
+function lotusStage(c,t){
+  c.save();c.translate(-18,109);
+  softShadow(c,0,10,165,15,.9);
+  for(let i=0;i<3;i++){
+    c.save();c.globalAlpha*=.5*(1-i*.28);
+    c.beginPath();c.ellipse(0,10,125+i*17+Math.sin(t+i)*6,7+6*i,0,0,tau);
+    c.strokeStyle='#ffb76c';c.lineWidth=1;c.stroke();c.restore();
+  }
+  for(let j=-8;j<=8;j++){
+    const x=j*14;
+    c.save();c.translate(x*.88,21-Math.abs(j)*.55);
+    c.rotate(j*.13);
+    motif(c,'M0 0 Q-19 -5 0 -26 Q19 -5 0 0',silk(c,-8,0,6,0,'#7e1746','#ff7881','#9d234b'),'#ffe0a2',1.3);
+    motif(c,'M0 -2 L0 -18',null,'#ffd6a2',.85);
+    c.restore();
+  }
+  oval(c,0,-2,125,10,'#6b1b44');
+  oval(c,0,-5,125,9,silk(c,-125,0,125,0,'#932a53','#fa976d','#ffda8b','#ea6c63','#712047'));
+  for(let j=-13;j<=13;j++){
+    const x=120*Math.sin(j*.114),y=-4+8*Math.cos(j*.114);
+    dot(c,x,y,1.5,'#fff4ba');
+    if(j%4===0)glint(c,x,y,3+2*Math.sin(j+t*2));
+  }
+  c.restore();
+}
 function prepareShore(id){
   if(shores[id])return;
   const campus=id==='staff';
@@ -3196,9 +3388,7 @@ function prepareShore(id){
   }
   bg.drawImage(moon,mx-mr,my-mr,mr*2,mr*2);
   if(!campus){
-    for(const r of [mr+8,mr+14]){
-      bg.beginPath();bg.arc(mx,my,r,0,tau);bg.strokeStyle='#ffca866d';bg.lineWidth=1;bg.stroke();
-    }
+    lotusMoon(bg,mx,my,mr);
   }
   for(let j=0;j<4;j++){
     bg.beginPath();bg.moveTo(left,water);
@@ -3222,12 +3412,21 @@ function prepareShore(id){
     bg.fillRect(left+random()*(right-left),top+random()*(bottom-top),1,1.2);
   }
   if(campus)buildGathering(set);
+  else{
+    riverBridge(bg,set);
+    peachCanopy(bg,set);
+  }
 }
 function shoreScene(c,id,t,wind,age,opening){
   const set=shores[id];
   const {cx,cy,unit,left,top,water,mx,bottom}=set;
   c.save();c.translate(cx,cy);c.scale(unit,unit);
   c.drawImage(set.sky,left,top+50*(1-opening),w/unit,h/unit);
+  if(id==='culture'){
+    c.save();c.translate(0,50*(1-opening));
+    nightOrnaments(c,set,t,wind);
+    c.restore();
+  }
   for(let i=0;i<160;i++){
     const u=(i*.6177)%1;
     const y=water+u*(bottom-water);
@@ -3246,11 +3445,20 @@ function shoreScene(c,id,t,wind,age,opening){
   else performanceNight(c,set,t,wind,age,opening);
   c.restore();
 }
+// A tiny embroidered flower, used on the silk and in the hair.
+function silkBlossom(c,x,y,r,shade){
+  c.save();c.translate(x,y);c.scale(r,r);
+  for(let i=0;i<5;i++){
+    c.rotate(tau/5);
+    motif(c,'M0 0 Q-.68 -.64 -.16 -1 L0 -.88 L.16 -1 Q.68 -.64 0 0',shade);
+  }
+  dot(c,0,0,.26,'#ffc459');c.restore();
+}
 // Pleats have a common pivot at the dancer's hand.
 function silkenFan(c,rotation,spread){
   c.save();c.rotate(rotation-spread/2);
   const n=24,step=spread/n;
-  const colors=[0,1].map(i=>silk(c,0,-18,0,-103,'#8d224e',i?'#ec6771':'#d93b65',i?'#ffe7b7':'#ffad94','#ad245b'));
+  const colors=[0,1].map(i=>silk(c,0,-18,0,-103,'#8d224e',i?'#e64067':'#a71a53',i?'#ffe7b7':'#ff9998',i?'#ee5267':'#aa1555','#5b123e'));
   for(let i=0;i<n;i++){
     const r=i%2?98:103,next=i%2?103:98;
     c.beginPath();c.moveTo(0,-18);c.lineTo(0,-r);
@@ -3262,6 +3470,18 @@ function silkenFan(c,rotation,spread){
       motif(c,'M0 4 L0 -51',null,'#f9b569',1);
       dot(c,0,-84,2,'#fff5c1');
     }
+    const dx=Math.sin(step);
+    // Gold lace and a plum spray are folded into each pleat.
+    c.beginPath();c.moveTo(0,-r+5);c.lineTo(dx*next,-next+5);
+    c.moveTo(0,-89);c.quadraticCurveTo(5,-79,dx*90,-89);
+    c.moveTo(0,-45);c.lineTo(dx*45,-45);
+    c.strokeStyle='#ffe6a5';c.lineWidth=1.1;c.stroke();
+    const vine=j=>60+9*Math.sin(.31*j)+.34*j;
+    c.beginPath();c.moveTo(0,-vine(i));c.lineTo(dx*vine(i+1),-vine(i+1));
+    if(i%3===0){c.moveTo(0,-vine(i));c.lineTo(dx*44,-vine(i)-11)}
+    c.strokeStyle='#741938';c.lineWidth=1.3;c.stroke();
+    if(i%3===0)silkBlossom(c,dx*44,-vine(i)-10,5.6,'#fff4c5');
+    else if(i%2)silkBlossom(c,0,-vine(i)+2,4.5,'#b62245');
     c.rotate(step);
   }
   pearl(c,0,0,4);c.restore();
@@ -3271,8 +3491,20 @@ function fanDancer(c,t,wind,spread){
   const skin=silk(c,-33,-122,5,-104,'#ffa379','#bb585c','#642540');
   // Two silk panels trail behind the turn of the áo dài.
   const trail=wind*14;
+  // Translucent silk streams behind the moving wrist and waist.
+  for(let i=0;i<2;i++){
+    const wave=Math.sin(t*1.45+i)*15;
+    c.save();c.translate(0,12*i);
+    const scarf='M6 -60 C66 -13 102 '+(-94+wave)+' 161 '+(-43+trail)+' S249 '+(18+wave)+' 274 -36 Q269 '+(21+wave)+' 226 '+(8+wave)+' C151 '+(-4+wave)+' 166 '+(-57+trail)+' 95 '+(-36+wave)+' Q34 -9 6 -38Z';
+    motif(c,scarf,silk(c,10,0,274,0,'#ac1948a8','#e643686e','#ff838686','#ffb9971e'),'#ffcca996',.85);
+    c.restore();
+  }
   motif(c,'M10 -26 C71 4 99 '+(97+trail)+' 177 47 Q121 '+(163+trail)+' 0 10Z',
     silk(c,0,0,155,30,'#771235','#e63656','#ff897a','#e3325866'),'#ffd28d',1);
+  for(let j=1;j<=5;j++){
+    const y=74+j*8+trail;
+    motif(c,'M13 0 C70 23 93 '+y+' 163 55',null,j%2?'#ffdfa56b':'#9c1b4273',1.2);
+  }
   motif(c,'M8 -26 Q27 16 100 '+(48+trail)+' Q57 66 2 20Z','#fc846897');
   motif(c,'M-20 -16 Q-23 48 -73 88 L-50 98 Q-2 57 4 8 L20 97 L51 101 Q25 33 16 -15Z',
     silk(c,-49,0,43,0,'#6f4160','#ffe4bb','#be888b','#fff1c3','#855176'));
@@ -3280,6 +3512,12 @@ function fanDancer(c,t,wind,spread){
   motif(c,'M-13 -17 Q-29 47 -107 '+(48+trail)+' Q-19 113 13 -8Z',tunic,'#f6af62',1.4);
   motif(c,'M-17 -89 Q-24 -93 -26 -102 L-30 -106 L-26 -112 Q-24 -137 -4 -132 Q14 -128 4 -104 L3 -88 L11 -80 L-16 -72Z',skin);
   motif(c,'M-14 -84 L-16 -97 L-7 -99 L-1 -84','#d67368');
+  c.save();c.translate(8,-115);
+  for(let j=0;j<6;j++){
+    const y=25+Math.sin(t*1.6+j*.37)*12;
+    motif(c,'M0 0 C24 45 53 '+(j*4-6)+' 109 '+y+' Q90 '+(y+6)+' 69 '+(y-3)+' Q10 '+(y+17)+' 0 0',j===0?'#190d29':'#251031','#7025449a',.6);
+  }
+  c.restore();
   // Hair, a crescent of gold and a blossom tucked into the bun.
   motif(c,'M-27 -116 Q-24 -146 1 -134 Q18 -130 13 -112 Q9 -98 28 -79 Q31 -59 69 -58 Q26 -41 9 -71 L-4 -101 L-9 -119 Q-19 -117 -27 -116','#190d29');
   dot(c,11,-131,11,'#190d29');
@@ -3288,23 +3526,44 @@ function fanDancer(c,t,wind,spread){
   motif(c,'M-26 -112 Q-22 -109 -19 -112 M-25 -101 L-21 -102',null,'#3c142a',1.25);
   motif(c,'M-27 -114 L-30 -106 L-26 -104 M-26 -100 L-19 -95',null,'#ffc391',.95);
   pearl(c,6,-124,2);pearl(c,-9,-106,2);
+  motif(c,'M-9 -105 Q-10 -98 -7 -95 M-4 -119 L27 -141 M-18 -130 Q-2 -134 4 -117',null,'#ffdc88',1.1);
+  pearl(c,-7,-95,1.75);pearl(c,27,-141,2);
+  for(let j=0;j<4;j++){
+    const x=15+j*3,y=-123+Math.sin(t*2+j)*2+3*j;
+    motif(c,'M11 -129 L'+x+' '+y,null,'#ffc584',.85);dot(c,x,y,1.7,'#fff3bd');
+  }
+  silkBlossom(c,12,-129,6,'#ffb5a2');silkBlossom(c,6,-123,5.5,'#ff6758');
+  glint(c,16,-130,2.8+1.9*Math.sin(t*1.73));
   // The wrists turn independently, so each fan follows its own arc.
   for(const side of [-1,1]){
-    const a=side<0?-2.28+.12*Math.sin(t*1.1):.36+.16*Math.cos(t*1.25);
+    const beat=.76*t+(side<0?0:2.45);
+    const sweep=Math.sin(beat);
+    const a=side<0?-2.35+.31*sweep:.15+.39*sweep;
+    const fold=ease((Math.cos(beat)-.58)/.42);
     c.save();c.translate(side<0?-12:9,-77);c.rotate(a);
     motif(c,'M0 -10 Q29 -7 49 -6 L83 -8 L83 4 L41 8 Q20 12 0 9Z',tunic,'#ff926d',1);
     motif(c,'M36 7 Q60 13 81 6 L77 37 Q61 13 36 7','#dc3554b0');
     motif(c,'M80 -8 L96 -6 L103 -11 L106 -3 L101 2 L83 3Z','#ca685d');
+    motif(c,'M72 -7 L72 5 M76 -7 L76 5 M44 7 Q66 17 77 34',null,'#ffe698',1.5);
+    silkBlossom(c,58,0,4.5,'#ffcd83');
     c.translate(101,-5);
-    silkenFan(c,(side<0?1.84:.55)+wind*.13,spread);
+    const turn=(side<0?1.84:.75)+wind*.13-.18*sweep;
+    silkenFan(c,turn,spread*(1-.51*fold));
+    c.rotate(-a+.15*wind-.19*Math.cos(beat));
+    motif(c,'M0 4 Q-3 18 0 23 M-2 27 L-4 45 M0 27 L0 47 M2 27 L4 45',null,'#ffe19b',1.3);
+    pearl(c,0,25,3);
     c.restore();
   }
   motif(c,'M-19 -95 L-2 -96 L0 -86 Q17 -84 17 -73 L13 -43 Q31 -2 59 79 Q19 81 -5 65 Q-20 8 -21 -18 L-16 -52 Q-29 -71 -17 -86Z',tunic,'#f59764',1.2);
   motif(c,'M-17 -89 L-2 -91 M-19 -82 Q7 -66 12 -39 Q11 13 47 76 M-14 58 Q9 76 51 70',null,'#ffe294',1.4);
-  for(let j=0;j<9;j++){
-    const x=j*2.5-3,y=16+Math.sin(j)*7+j*5;
-    for(let k=0;k<5;k++)dot(c,x+3*Math.cos(k*tau/5),y+3*Math.sin(k*tau/5),1.75,'#ffda86a3');
+  // Brocade vines, pearl fastenings and the gold border at the hem.
+  motif(c,'M-11 -64 Q-3 -52 1 -24 Q-6 -8 3 9 Q19 19 15 42 Q14 56 34 69 M-10 49 Q5 65 43 65',null,'#ffd892bd',1.1);
+  for(let j=0;j<12;j++){
+    const x=j*2-3+6*Math.sin(j*1.5),y=-6+j*5.5;
+    silkBlossom(c,x,y,3.4+j%4,j%3?'#ffce80':'#fff0ad');
   }
+  for(let j=0;j<5;j++)pearl(c,-12+5*j,-78+j*5,1.18);
+  for(let j=0;j<6;j++)dot(c,1+j*7,61+2*j,1.25,'#ffeca2');
 }
 function lotus(c,x,y,s,bloomed){
   c.save();c.translate(x,y);c.scale(s,s);
@@ -3317,7 +3576,8 @@ function lotus(c,x,y,s,bloomed){
     c.scale(i<0?-.92:.92,1-Math.abs(i)*.056);
     motif(c,'M0 0 C-28 -13 -13 -48 0 -65 Q29 -21 0 0',
       silk(c,-10,-54,7,0,'#ffbed1','#fc6797','#c83271','#682057'),'#ffd0a8',1);
-    motif(c,'M0 -2 Q-10 -25 0 -60',null,'#fff5ac72',.85);
+    motif(c,'M0 -2 Q-10 -25 0 -60 M0 -4 Q-19 -23 -2 -59 M0 -7 Q7 -25 1 -57',null,'#fff5ac72',.75);
+    motif(c,'M0 -65 Q-14 -45 -15 -32 Q-4 -50 0 -65','#fff6d759');
     c.restore();
   }
   for(let i=-2;i<=2;i++){
@@ -3329,7 +3589,9 @@ function lotus(c,x,y,s,bloomed){
   c.restore();
 }
 function performanceNight(c,set,t,wind,age,opening){
-  const spread=.28+2.18*ease((opening-.3)/.68)+.08*wind;
+  // Let the two fans open into their first sweep on arrival.
+  const unfurl=still?1:ease((opening-.4)/.6)*(.37+.63*ease((age+.02)/.84));
+  const spread=.28+2.18*unfurl+.08*wind;
   for(let j=0;j<14;j++){
     const x=355*Math.sin(j*43.6)+11*Math.sin(t*.44+j),y=109+((j*.618)%1)*136;
     const r=6+j%4*2;
@@ -3338,10 +3600,10 @@ function performanceNight(c,set,t,wind,age,opening){
     oval(c,x,y,r*1.3,3,'#f17a52');oval(c,x,y-r*.57,3,r*.74,'#fff5b1');
     oval(c,x,y+9,r,1.5,'#ffbf7c95');
   }
-  oval(c,-18,107,123,9,'#201333');oval(c,-18,105,123,4,'#ffad8c');
-  c.save();c.translate(-18,212);c.scale(1,-.98);c.globalAlpha=.18;
+  lotusStage(c,t);
+  c.save();c.translate(-18,212);c.scale(1,-.98);c.globalAlpha=.28;
   c.beginPath();
-  for(let i=0;i<42;i++)c.rect(-185+i%3*5,100-i*5,370,2+Math.sin(i+t*1.8));
+  for(let i=0;i<45;i++)c.rect(-185+i%3*5,74-i*5,370,2+Math.sin(i+t*1.8));
   c.clip();fanDancer(c,t,wind,spread);c.restore();
   c.save();c.translate(-18,0);fanDancer(c,t,wind,spread);c.restore();
   for(let i=0;i<22;i++){
@@ -3353,8 +3615,11 @@ function performanceNight(c,set,t,wind,age,opening){
   const plants=[[-252,188,1],[-184,220,.66],[72,245,.84],[266,243,.62],[214,165,1]];
   for(const [x,y,s] of plants){
     const b=x===214?.42+.58*ease(age/.89):ease((age-.002*Math.abs(x-214))/.77);
-    lotus(c,x,y,s,b);
-    for(let i=1;i<=3;i++)oval(c,x+6*Math.sin(i+t),y+i*8,39*s/i,1.1,'#ffa1c67a');
+    const bob=x===214?0:2.2*Math.sin(t*1.42+x);
+    pad(c,x-34*s,y+bob,45*s,x+.08*wind);
+    pad(c,x+41*s,y+5+bob,37*s,x+2+.11*wind);
+    lotus(c,x,y+bob,s,b);
+    for(let i=1;i<=5;i++)oval(c,x+6*Math.sin(i+t),y+i*7+bob,55*s/i,1.1,'#ffa1c67a');
   }
 }
 // The campus skyline is a stylized view across the lagoon.
