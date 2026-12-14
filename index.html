@@ -850,6 +850,34 @@ function fallingPetals(t,wind){
   }
 }
 const signs=[...links.querySelectorAll('a')];
+// Rotate the entire hanger about the branch so the ropes follow the wood.
+const signMotion=new Map();
+for(const sign of [...signs,menu]){
+  const state={hover:false,keyboard:false,angle:0,speed:0,time:null};
+  signMotion.set(sign,state);
+  sign.addEventListener('pointerenter',e=>state.hover=e.pointerType!=='touch');
+  sign.addEventListener('pointerleave',()=>state.hover=false);
+  sign.addEventListener('pointercancel',()=>state.hover=false);
+  sign.addEventListener('focus',()=>state.keyboard=sign.matches(':focus-visible'));
+  sign.addEventListener('blur',()=>state.keyboard=false);
+}
+function swaySign(sign,i,t,wind){
+  const state=signMotion.get(sign);
+  const dt=state.time===null?0:t-state.time;
+  state.time=t;
+  if(still || dt<0 || dt>.5)state.angle=state.speed=0;
+  if(still)return 0;
+  const breeze=.26*wind+.56*Math.sin(t*(1.55+i*.083)+i*1.71);
+  // Closed-form damped swing stays smooth on quick pointer reversals.
+  const target=(state.hover||state.keyboard)?(i%2?-1.9:1.9):0;
+  if(dt>0 && dt<=.5){
+    const x=state.angle-target,v=state.speed;
+    const decay=Math.exp(-6*dt),c=Math.cos(12*dt),s=Math.sin(12*dt);
+    state.angle=target+decay*(x*c+(v+6*x)*s/12);
+    state.speed=decay*(v*c-(6*v+180*x)*s/12);
+  }
+  return breeze+state.angle;
+}
 const overhang=document.createElement('canvas');
 let branchWidth,branchRatio,branchReach,branchFinished;
 const branchHeight=75;
@@ -987,13 +1015,16 @@ function navigation(t,wind){
     branchFinished=t>=3.2;
   }
   ctx.drawImage(overhang,0,0);
+  if(compact && links.classList.contains('open')){
+    signs.forEach((sign,i)=>sign.style.transform='rotate('+swaySign(sign,i,t,wind)+'deg)');
+  }
   const visible=compact?[menu]:signs;
   visible.forEach((sign,i)=>{
     const age=t-reachTime-.08-(visible.length-1-i)*.115;
     const drop=ease(age/.34);
     const after=Math.max(0,age-.34);
     const swing=1.1*Math.sin(after*9)*Math.exp(-after*4.2);
-    const tilt=[-.85,.6,-.5,.65,-.8][i]+swing+wind*.14+.09*Math.sin(.93*t+i);
+    const tilt=[-.85,.6,-.5,.65,-.8][i]+swing+swaySign(sign,i,t,wind);
     const focused=document.activeElement===sign;
     const offset=focused?0:-58*(1-drop)+2.5*Math.sin(after*15)*Math.exp(-after*6);
     sign.style.transform='rotate('+tilt+'deg)';
