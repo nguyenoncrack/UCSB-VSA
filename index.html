@@ -266,9 +266,17 @@ body.away .controls{width:auto}
  #snapshots.posters button{width:min(21%,8svh)}
  #about:has(#snapshots:not([hidden])) #related{background:#100926bf;padding:5px 9px;border-radius:5px}
 }
+body.entering main>:is(header,section,footer){opacity:0;visibility:hidden;pointer-events:none;transition:none}
+footer{transition:opacity .38s}
 </style>
 </head>
 <body>
+<script data-entry>
+if((!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.body.classList.toggle('entering',true);
+  window.entryTime=performance.now();
+}
+</script>
 <audio id="music" loop preload="auto" src="./music.mp3"></audio>
 <main>
 <canvas aria-hidden="true"></canvas>
@@ -803,7 +811,8 @@ function atmosphere(t,pan,mix){
   const moonX=(x0*expansion+offsetX)*(1-pan)+endX*pan;
   const moonY=((y0-moonRadius*1.14)*expansion+offsetY)*(1-pan)+endY*pan;
   const radius=moonRadius*expansion*(1-pan)+endRadius*pan;
-  ctx.drawImage(moon,moonX-radius,moonY-radius,2*radius,2*radius);
+  if(entering)welcomeSky(t,moonX,moonY,radius);
+  else ctx.drawImage(moon,moonX-radius,moonY-radius,2*radius,2*radius);
   ctx.save();
   for(let i=0;i<95;i++){
     const x=((i*.618+t*.003)%1)*w;
@@ -2013,6 +2022,10 @@ function settle(t){
 function route(){
   const target=currentPage();
   if(activeHash===location.hash)return;
+  if(entering){
+    endWelcome();
+    start=Math.min(start,performance.now());
+  }
   if(viewer.open)viewer.close();
   activeHash=location.hash;
   if(directory.open)directory.close();
@@ -3334,9 +3347,104 @@ function gathering(c,set,t,wind,age){
   }
 }
 
+// The opening and the branch share one butterfly and one clock. The regular
+// landing starts at t=0, while the last of the gold ring is dissolving.
+const leadIn=1.02, blendTime=.68;
+let entering=false;
+function endWelcome(){
+  entering=false;
+  document.body.classList.toggle('entering',false);
+}
+function welcomeSky(t,moonX,moonY,radius){
+  const age=t+leadIn, reveal=ease(t/.55),fade=1-reveal;
+  const unit=Math.min(w/395,h/598);
+  const cx=w/2,cy=h*.416,light=ease(age/.86);
+  ctx.save();
+  ctx.globalAlpha=fade;
+  ctx.fillStyle='#090621';ctx.fillRect(0,0,w,h);
+  halo(ctx,cx,cy,unit*412,'#51346988');
+  ctx.translate(cx,cy);
+  ctx.scale(unit,unit);
+  halo(ctx,0,0,164,'#f8905050');
+  // Specks of pollen rise through the night sky.
+  for(let i=1;i<=178;i++){
+    const x=(i*.618034%1-.5)*w/unit;
+    const y=(i*.38197*i%1-.416)*h/unit-age*(5+i%9);
+    ctx.globalAlpha=fade*(.23+.2*Math.sin(i+age*3));
+    dot(ctx,x,y,.45+i%4*.22,'#ffe4a9');
+  }
+  const r=75+Math.sin(age*5-1);
+  ctx.save();
+  ctx.translate((moonX-cx)*reveal/unit,(moonY-cy)*reveal/unit);
+  const zoom=fade+reveal*radius/(unit*r);
+  ctx.scale(zoom,zoom);
+  ctx.globalAlpha=1;
+  ctx.drawImage(moon,-r,-r,2*r,2*r);
+  ctx.globalAlpha=fade*fade;
+  function arc(radius,angle,color,width){
+    ctx.beginPath();ctx.arc(0,0,radius,-tau/4,angle-tau/4);
+    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+  }
+  arc(83,tau,'#ffd49366',.7);
+  arc(95,tau,'#ffd4934d',.65);
+  for(let j=0;j<72;j++){
+    ctx.rotate(tau/72);
+    ctx.strokeStyle=j%3?'#ffcc8155':'#ffe4adbd';
+    ctx.lineWidth=.7;
+    ctx.beginPath();ctx.moveTo(-3,86);ctx.lineTo(0,j%3?89:93);ctx.lineTo(3,86);ctx.stroke();
+  }
+  arc(98,tau,'#ffe5ab2d',1);
+  arc(98,light*tau,'#ffd693',1.2);
+  const a=tau*(light-.25);
+  halo(ctx,98*Math.cos(a),98*Math.sin(a),14,'#ffae49bd');
+  dot(ctx,98*Math.cos(a),98*Math.sin(a),2.4,'#fffada');
+  for(let j=0;j<4;j++){
+    ctx.rotate(tau/4);
+    ctx.fillStyle='#ffe3aa';
+    ctx.fill(new Path2D('M0 -110 Q1 -99 7 -98 Q1 -97 0 -86 Q-1 -97 -7 -98 Q-1 -99 0 -110'));
+    for(const gap of [111,115])dot(ctx,0,-gap,1,'#ffce8f');
+  }
+  ctx.restore();
+  ctx.globalAlpha=1-ease((age-.89)/.35);
+  ctx.textAlign='center';
+  ctx.font='italic 42px "Times New Roman",serif';
+  ctx.fillStyle='#fff1db';ctx.fillText('Xin chào',0,166);
+  ctx.font='11px Arial,sans-serif';
+  ctx.fillStyle='#ffcf94';
+  Array.from('UCSB VSA').forEach((letter,i)=>ctx.fillText(letter,(i-3.5)*12,196));
+  for(const side of [-1,1])ctx.fillRect(side*76-17,192,34,.8);
+  ctx.restore();
+}
+function welcomeFlight(t,goalX,goalY,goalSize,flightFlap){
+  const age=t+leadIn, travel=ease((age-.86)/(.16+blendTime));
+  const unit=Math.min(w/395,h/598),cx=w/2,cy=h*.416;
+  const lift=Math.sin(Math.PI*travel);
+  const open=.1+.82*ease(age/.5)-.47*ease((age-.48)/.22)+.45*ease((age-.7)/.18);
+  const beat=ease((age-.8)/.26);
+  const size=unit*.89*(1-travel)+scale*goalSize*travel;
+  const x=cx+(goalX-cx)*travel+lift*w*(compact ? .115 : .11);
+  const y=cy+(goalY-cy)*travel-lift*h*(compact ? .02 : .105);
+  ctx.save();
+  ctx.translate(x,y+size*(49+3*Math.sin(age*6))*(1-travel));
+  ctx.scale(size/scale,size/scale);
+  ctx.rotate(.22*lift);
+  ctx.transform(1,0,.24*(1-travel),1,0,0);
+  butterfly(0,0,t,1-travel,open+(flightFlap-open)*beat);
+  ctx.restore();
+}
+
 function draw(now){
   const t=(now-start)/1000;
   if(!still)frame=requestAnimationFrame(draw);
+  if(entering){
+    if(t<0){
+      welcomeSky(t,w/2,h*.416,moonRadius);
+      welcomeFlight(t,w/2,h*.416,1,.53+.43*Math.cos(25*t));
+      return;
+    }
+    if(document.body.classList.contains('entering'))document.body.classList.toggle('entering',false);
+    if(t>=blendTime)entering=false;
+  }
   const resting=!moving && t>4.3;
   if(!still && resting && now-lastPaint<32)return;
   lastPaint=now;
@@ -3364,7 +3472,7 @@ function draw(now){
   const driftX=pan*w*(.48-1.52*royal),driftY=-pan*h*1.16*(1-royal);
   if(pan<1){
     ctx.save();
-    ctx.globalAlpha=1-ease((pan-.33)/.53);
+    ctx.globalAlpha=entering?ease(t/.55):1-ease((pan-.33)/.53);
     ctx.translate(homeX+driftX,homeY+driftY);
     ctx.scale(zoom,zoom);
     ctx.rotate(.006*wind);
@@ -3439,6 +3547,7 @@ function draw(now){
   const x=homeX*(1-u)+landingX*u+initialX*zoom-airborne*(.18-.076*royal)*w+radius*Math.sin(loop);
   const y=homeY*(1-u)+landingY*u+initialY*zoom-1.4*radius+radius*(1-Math.cos(loop));
   const size=zoom*(1-u)+u*Math.min(1,unit/scale)+.22*airborne;
+  if(entering){welcomeFlight(t,x,y,size,flap);return}
   if(travel===1 && !crossing)softShadow(ctx,x,y+unit*4,unit*(34-21*royal),unit*(8-4*royal),.82);
   ctx.save();
   ctx.translate(x,y);
@@ -3454,7 +3563,8 @@ function draw(now){
     if(travel===1 && !crossing)sparks(t-arrival,landingX,landingY,unit);
   }
 }
-function play(reduced=false){
+function play(reduced=false,entryTime){
+  endWelcome();
   cancelAnimationFrame(frame);
   branchFinished=false;
   still=reduced;
@@ -3463,10 +3573,15 @@ function play(reduced=false){
   if(still || moving || destination!=='home' || travel>0)settle(-10);
   lastPaint=-Infinity;
   start=performance.now()-(destination==='home'?0:6000);
+  if(!still && destination==='home' && entryTime!==undefined){
+    start=entryTime+leadIn*1000;
+    entering=true;
+    document.body.classList.toggle('entering',true);
+  }
   if(still)draw(start+6000);
   else frame=requestAnimationFrame(draw);
 }
-function setup(){
+function setup(entryTime){
   seed=32;
   const ratio=Math.min(devicePixelRatio,2,2200/Math.max(canvas.clientWidth,canvas.clientHeight));
   w=canvas.width=canvas.clientWidth*ratio;h=canvas.height=canvas.clientHeight*ratio;
@@ -3485,9 +3600,9 @@ function setup(){
   delete shores.culture;delete shores.staff;
   prepareView(destination);
   toggleMenu(false);
-  play(motion.matches);
+  play(motion.matches,entryTime);
 }
-document.querySelector('#replay').onclick=()=>play();
+document.querySelector('#replay').onclick=()=>play(motion.matches,performance.now());
 let hiddenAt;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
@@ -3503,7 +3618,7 @@ document.addEventListener('visibilitychange',()=>{
 motion.onchange=()=>play(motion.matches);
 let timer;
 window.onresize=()=>{clearTimeout(timer);timer=setTimeout(setup,160)};
-setup();
+setup(window.entryTime);
 </script>
 
 </body>
