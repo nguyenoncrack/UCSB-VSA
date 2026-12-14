@@ -2652,49 +2652,47 @@ function glint(c,x,y,r){
   motif(c,'M0 -1.4 Q.07 -.06 1 0 Q.07 .06 0 1.4 Q-.07 .06 -1 0 Q-.07 -.06 0 -1.4','#ffffef');
   c.restore();
 }
-// A gold dragon in the sky above the runway. The spine is sampled by
-// arc length so the rows of scales follow the curves without bunching up.
-function gildedDragon(c){
+// The resting coil doubles as the flight path. Extend it behind the tail
+// to bring the dragon in from the right, then travel toward the snout.
+const flightTime=3.45;
+function prepareDragon(){
   const spine=[[64,-196],[135,-197],[203,-241],[177,-295],[86,-327],[-37,-314],[-153,-258],[-211,-173],[-222,-90],[-175,-24],[-86,23],[34,35],[156,6],[240,-53],[253,-134],[294,-183]];
-  const samples=[];
-  let length=0,prev;
+  const end=spine.length-1;
+  spine.push([365,-208],[465,-245],[Math.max(590,theatre.right+175),-345]);
+  // Resample at one-unit intervals so all joints move at the same speed.
+  const path=[{x:64,y:-196}];
+  let length=0,prev=path[0],bodyLength;
   for(let j=0;j<spine.length-1;j++){
     const a=spine[j-1]||spine[j],b=spine[j],d=spine[j+1],e=spine[j+2]||d;
-    for(let k=0;k<50;k++){
-      const u=k/50;
+    for(let k=1;k<=80;k++){
+      const u=k/80;
       const [x,y]=b.map((v,i)=>v+u*.5*(d[i]-a[i]+u*(2*a[i]-5*v+4*d[i]-e[i]+u*(3*v-a[i]-3*d[i]+e[i]))));
-      if(prev)length+=Math.hypot(x-prev.x,y-prev.y);
-      prev={x,y};
-      if(!samples.length||length-samples.at(-1).s>4)samples.push({x,y,s:length});
+      const step=Math.hypot(x-prev.x,y-prev.y);
+      while(path.length<=length+step){
+        const f=(path.length-length)/step;
+        path.push({x:prev.x+f*(x-prev.x),y:prev.y+f*(y-prev.y)});
+      }
+      length+=step;prev={x,y};
     }
+    if(j+1===end)bodyLength=length;
   }
-  theatre.spine=samples;
-  for(let i=samples.length-1;i>=0;i--){
-    const p=samples[i],a=samples[Math.max(i-1,0)],b=samples[Math.min(i+1,samples.length-1)];
-    const u=p.s/length,r=24*(1-u)**.72*(1+.11*Math.sin(21*u));
-    c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
-    c.scale(r/22,r/22);
-    halo(c,0,0,50,'#ffb74022');
-    if(i%2===0){
-      motif(c,'M-4 16 Q3 30 22 36 Q17 29 21 23 L4 15Z','#a93d31','#ffcf72',1.4);
-      motif(c,'M0 19 Q6 28 20 34 L6 20','#fff3ae');
-    }
-    c.restore();
+  // Reuse the hand-painted tiles while the spine is moving.
+  function tile(x,y,w,h,draw){
+    const canvas=document.createElement('canvas');
+    canvas.width=w*3;canvas.height=h*3;
+    const c=canvas.getContext('2d');
+    c.scale(3,3);c.translate(-x,-y);draw(c);
+    return c=>c.drawImage(canvas,x,y,w,h);
   }
-  // A tapering lacquered body with a pale segmented belly.
-  for(let i=samples.length-1;i>=0;i--){
-    const p=samples[i],a=samples[Math.max(i-1,0)],b=samples[Math.min(i+1,samples.length-1)];
-    const u=p.s/length,r=24*(1-u)**.72*(1+.11*Math.sin(21*u));
-    c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
-    c.scale(1,r/22);
+  const fin=tile(-10,12,36,28,c=>{
+    motif(c,'M-4 16 Q3 30 22 36 Q17 29 21 23 L4 15Z','#a93d31','#ffcf72',1.4);
+    motif(c,'M0 19 Q6 28 20 34 L6 20','#fff3ae');
+  });
+  const skin=tile(-5,-22,10,44,c=>{
     c.fillStyle=silk(c,0,-22,0,22,'#fffaaf','#ffd36c','#af4c25','#642139','#cd5023','#ffba42','#fff3b3');
     c.fillRect(-5,-22,10,44);
-    c.restore();
-  }
-  for(let i=samples.length-1;i>0;i--){
-    const p=samples[i],a=samples[i-1],b=samples[i+1]||p;
-    const u=p.s/length,r=24*(1-u)**.72*(1+.11*Math.sin(21*u));
-    c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));c.scale(1,r/22);
+  });
+  const scales=[0,1].map(i=>tile(-6,-23,14,46,c=>{
     motif(c,'M-4 -21 L4 -21 M-4 21 L4 21',null,'#fff6ac',1.6);
     motif(c,'M-4 -11 L4 -11 M-2 -21 L2 -11',null,'#a3452a',.9);
     for(let j=0;j<5;j++)if((i+j)%2===0){
@@ -2702,9 +2700,60 @@ function gildedDragon(c){
       motif(c,'M-4 0 Q5 2 6 4 Q3 7 -4 7 Q1 4 -4 0',j%2?'#ffc956':'#ffe18b');
       c.restore();
     }
-    c.restore();
+  }));
+  const glow=tile(-50,-50,100,100,c=>halo(c,0,0,50,'#ffb74022'));
+  theatre.dragon={path,bodyLength,fin,skin,scales,glow};
+}
+function dragonPose(progress){
+  const {path,bodyLength}=theatre.dragon;
+  // Ease into the final turn. The tail continues to ripple after the head slows.
+  const remaining=progress<.72?(.86-progress)/.86:(1-progress)**2/(2*.28*.86);
+  const offset=(path.length-1)*remaining;
+  const size=.58+.42*ease(progress/.85);
+  // Fly above the butterfly on the first pass, then lower the coil behind it.
+  const lift=86*(1-ease((progress-.34)/.44));
+  const joints=[];
+  for(let i=0;i*4.5<bodyLength;i++){
+    const u=i*4.5/bodyLength,s=offset+i*4.5*size;
+    if(s>=path.length-1)break;
+    const n=Math.floor(s),p=path[n],q=path[n+1];
+    const a=path[Math.max(0,n-6)],b=path[Math.min(path.length-1,n+6)];
+    const angle=Math.atan2(b.y-a.y,b.x-a.x);
+    const wave=(5+11*u)*Math.sin(17*u-progress*15)*(1-ease((progress-.62-.16*u)/.22));
+    joints.push({x:p.x+(q.x-p.x)*(s-n)-wave*Math.sin(angle),
+      y:p.y+(q.y-p.y)*(s-n)+wave*Math.cos(angle)-lift*ease((p.y+300)/210),
+      r:size*24/22*(1-u)**.72*(1+.11*Math.sin(21*u))});
   }
-  c.save();c.translate(65,-197);c.rotate(-.39);
+  for(let i=0;i<joints.length;i++){
+    const a=joints[Math.max(0,i-2)],b=joints[Math.min(joints.length-1,i+2)];
+    joints[i].angle=Math.atan2(b.y-a.y,b.x-a.x);
+  }
+  return {joints,size};
+}
+function dragonFace(c,pose,progress){
+  const {joints,size}=pose,head=joints[0];
+  const bow=ease((progress-.87)/.13);
+  c.translate(head.x+bow,head.y-bow);
+  c.rotate(head.angle*(1-bow)-.39*bow);
+  c.scale(size,size);
+}
+function gildedDragon(c,pose,progress){
+  const {fin,skin,scales,glow}=theatre.dragon;
+  const {joints,size}=pose;
+  for(let pass=0;pass<3;pass++){
+    for(let i=joints.length-1;i>=0;i--){
+      const p=joints[i];
+      c.save();c.translate(p.x,p.y);c.rotate(p.angle);
+      c.scale(pass?size:p.r,p.r);
+      if(!pass){
+        glow(c);
+        if(i%2===0)fin(c);
+      }else if(pass===1)skin(c);
+      else scales[i%2](c);
+      c.restore();
+    }
+  }
+  c.save();dragonFace(c,pose,progress);
   const fire=silk(c,0,-57,0,52,'#fff8a2','#ffa438','#ad3021','#67233b','#ec772b','#ffe88b');
   const face=silk(c,0,-32,0,37,'#fff8c6','#fcca56','#e87625','#832538','#ffd480');
   // Branching horns, flowing mane, beard and long curling whiskers.
@@ -2741,7 +2790,7 @@ function playhouse(){
   theatre={cx,cy,unit,left,right,top,bottom,sky:sky.canvas,front:front.canvas};
   for(const c of [sky,front]){c.translate(cx,cy);c.scale(unit,unit)}
   seed=2002;
-  const c=sky;
+  let c=sky;
   c.fillStyle=silk(c,0,-476,0,110,'#08051f','#171342','#492758','#a64460','#ffab76');
   c.fillRect(left-2,top-2,right-left+4,bottom-top+4);
   for(let i=0;i<1600;i++)dot(c,left+random()*(right-left),top+random()*(80-top),random()**3*1.3+.17,'#fff0b483');
@@ -2754,7 +2803,10 @@ function playhouse(){
     const x=left+(right-left)*random(),y=-235+random()*254;
     oval(c,x,y,random()*146,random()*5,'#ffb08e12');
   }
-  gildedDragon(c);
+  prepareDragon();
+  // Keep the foothills in front of the moving dragon.
+  c=layer();theatre.lagoon=c.canvas;
+  c.translate(cx,cy);c.scale(unit,unit);
   for(let j=0;j<5;j++){
     c.beginPath();c.moveTo(left,130);
     for(let x=left;x<right+6;x+=3){
@@ -2853,28 +2905,166 @@ function kingOnStage(c,t,wind){
   motif(c,'M-10 1 L-1 -2 L5 -9 L3 -2 L10 -2 L3 1 L-2 8 L-1 2Z',gold);
   c.restore();
 }
-function pageant(c,t,wind,opening,age){
-  const {cx,cy,unit,sky,front,blooms,left,top,bottom,right}=theatre;
-  const tint=['#ffb558','#ff9476','#efb3ff','#ffc681'][selected.king];
-  c.save();c.translate(cx,cy);c.scale(unit,unit);
-  c.drawImage(sky,left,top,w/unit,h/unit);
-  const lit=still?1:ease((age+.08)/1.1);
-  // Golden light travels from the tail to the eye when the butterfly lands.
-  const scales=theatre.spine;
-  for(let j=0;j<5;j++){
-    const phase=((Math.max(0,age)*.145+j*.2)%1);
-    const point=scales[Math.floor((1-phase)*(scales.length-1))];
-    const brightness=Math.sin(phase*Math.PI)*lit;
-    halo(c,point.x,point.y,35,tint+'70');
-    glint(c,point.x,point.y,brightness*(7+3*Math.sin(j+t)));
+function dragonFlight(c,t,elapsed,tint,wind){
+  const progress=Math.min(1,elapsed/flightTime);
+  if(progress<=0)return;
+  const dragon=theatre.dragon;
+  let pose;
+  if(progress===1){
+    // Cache just the resting coil, leaving the highlights and whiskers live.
+    if(!dragon.rest){
+      const sheet=document.createElement('canvas'),u=theatre.unit;
+      sheet.width=Math.ceil(650*u);sheet.height=Math.ceil(500*u);
+      const g=sheet.getContext('2d');g.scale(u,u);g.translate(300,400);
+      dragon.rest=dragonPose(1);
+      gildedDragon(g,dragon.rest,1);
+      dragon.sheet=sheet;
+    }
+    pose=dragon.rest;
+    c.drawImage(dragon.sheet,-300,-400,dragon.sheet.width/theatre.unit,dragon.sheet.height/theatre.unit);
+  }else{
+    pose=dragonPose(progress);
+    if(!pose.joints.length)return;
+    gildedDragon(c,pose,progress);
   }
-  c.save();c.translate(65,-197);c.rotate(-.39);
+  const scales=pose.joints;
+  for(let j=0;j<5;j++){
+    const phase=(elapsed*.145+j*.2)%1;
+    const point=scales[Math.floor((1-phase)*(scales.length-1))];
+    const brightness=Math.sin(phase*Math.PI);
+    halo(c,point.x,point.y,35*pose.size,tint+'70');
+    glint(c,point.x,point.y,brightness*(7+3*Math.sin(j+t))*pose.size);
+  }
+  c.save();dragonFace(c,pose,progress);
   const curl=wind*10;
   const whiskers='M-59 7 C-95 2 -98 '+(-52+curl)+' -140 -36 Q-154 -31 -146 '+(-21+curl)+' M-52 13 C-80 32 -93 6 -123 '+(19+curl)+' Q-158 37 -130 '+(42-curl);
   motif(c,whiskers,null,'#ac4428',2.2);
   motif(c,whiskers,null,'#ffe897',1.1);
   glint(c,-24,-6,3+Math.pow(Math.max(0,Math.cos(t*1.8)),12)*5);
   c.restore();
+}
+// A pair of lights runs up the carpet, kindling each brass rim in turn.
+function formStage(c,t,wind,elapsed,tint,bottom){
+  const carpet=ease((elapsed-.55)/1.13);
+  if(!carpet)return;
+  const spot=ease((elapsed-1.65)/.85);
+  for(const side of [-1,1]){
+    c.save();c.globalAlpha*=spot;c.scale(side,1);
+    c.translate(126,170);
+    c.rotate(-.5+.06*Math.sin(t*.62+side));
+    motif(c,'M-4 0 L-66 -453 L48 -453 L4 0Z',silk(c,0,0,0,-450,tint+'7c','#ffbf7a28','#ffeaac00'));
+    c.restore();
+  }
+  for(let i=3;i>=0;i--){
+    const p=ease((elapsed-1.26-(3-i)*.135)/.62);
+    if(!p)continue;
+    const rx=133+i*11,y=157+i*12;
+    c.save();c.translate(0,y+19*(1-p));c.scale(.42+.58*p,.5+.5*p);
+    c.globalAlpha*=p;
+    oval(c,0,9,rx,23,'#140b24');
+    oval(c,0,4,rx,23,'#cc7041');
+    oval(c,0,0,rx,23,silk(c,-rx,0,rx,0,'#321231','#bc5549','#f6955f','#802737','#22132a'));
+    if(p<1){
+      c.globalAlpha=Math.sin(Math.PI*p);
+      c.beginPath();c.ellipse(0,0,rx,23,0,0,tau);
+      c.lineWidth=2;c.strokeStyle='#fff8c6';c.stroke();
+      for(const side of [-1,1]){
+        const a=p*Math.PI;
+        const x=side*rx*Math.sin(a),y=23*Math.cos(a);
+        halo(c,x,y,34,'#ffac36df');glint(c,x,y,12);
+      }
+    }
+    c.restore();
+  }
+  const edge=bottom-(bottom-178)*carpet;
+  c.save();
+  if(carpet<1){
+    c.beginPath();c.rect(-275,edge,550,bottom-edge);c.clip();
+  }
+  motif(c,'M-73 178 L73 178 L264 '+bottom+' L-264 '+bottom+'Z',silk(c,0,175,0,bottom,'#a83841','#5f1832','#1c1029'));
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    motif(c,'M70 179 L256 '+bottom,null,'#e69c61',2);
+    for(let i=0;i<13;i++){
+      const q=(i/13)**1.5;
+      const x=79+188*q,y=189+(bottom-189)*q;
+      const light=ease((carpet+q)*12-10.7);
+      dot(c,x,y,(2+q*3)*light,'#ffeb9b');halo(c,x,y,13+15*q,tint+'8c');
+    }
+    c.restore();
+  }
+  c.clip(new Path2D('M-67 184 L67 184 L234 '+bottom+' L-234 '+bottom+'Z'));
+  c.globalAlpha=.09;
+  for(let i=0;i<48;i++){
+    c.strokeStyle=i%2?'#ffad6b':'#08062c';c.lineWidth=1+Math.sin(i*64)*.7;c.beginPath();
+    c.moveTo(i*3-72,180);c.lineTo((i*3-72)*3,bottom);c.stroke();
+  }
+  c.restore();
+  if(carpet<1){
+    const width=140-70*carpet**3;
+    c.save();c.globalAlpha=Math.sin(Math.PI*carpet)**.5;
+    c.fillStyle=silk(c,0,edge,0,edge+48,'#fff5b5','#ffae498c','#ffae4900');
+    c.fillRect(-width,edge,width*2,48);
+    for(const side of [-1,1]){
+      halo(c,side*width,edge,52,'#ffa53beb');glint(c,side*width,edge,19);
+      for(let i=0;i<33;i++){
+        const u=(i*.618+elapsed*1.9)%1;
+        dot(c,side*(width+u*42*Math.sin(i*32)),edge+u*68-17*Math.sin(i),2.8*(1-u),'#ffefb3');
+      }
+    }
+    c.restore();
+  }
+  for(const side of [-1,1]){
+    for(let j=0;j<22;j++){
+      const a=j*.055+.47,x=side*139*Math.sin(a),y=158+23*Math.cos(a);
+      const light=ease((elapsed-1.86-j*.015)/.18);
+      if(Math.abs(x)>75 && light){
+        dot(c,x,y,1.8*light,'#fff4b8');halo(c,x,y,7*light,tint+'a9');
+      }
+    }
+  }
+  // The spiral tightens around the crown as the last light reaches it.
+  const rise=ease((elapsed-1.95)/1.27);
+  if(!rise)return;
+  softShadow(c,0,159,59,8,.89*ease(rise/.35));
+  if(rise===1){
+    kingOnStage(c,t,wind);
+  }else{
+    // Fade the complete silhouette through a soft band of rising light.
+    const g=theatre.silhouette??=document.createElement('canvas').getContext('2d');
+    if(g.canvas.width!==440){g.canvas.width=440;g.canvas.height=560}
+    g.save();g.clearRect(0,0,440,560);g.scale(2,2);g.translate(80,100);
+    kingOnStage(g,t,wind);
+    const y=171-305*rise;
+    g.globalCompositeOperation='destination-in';
+    g.fillStyle=silk(g,0,y-65,0,y+38,'#ffffff30','#ffffffac','#ffffff');
+    g.fillRect(-80,-100,220,280);g.restore();
+    c.save();c.globalAlpha=ease(rise/.42);
+    c.drawImage(g.canvas,-80,-100,220,280);c.restore();
+    c.save();c.globalAlpha=Math.sin(Math.PI*rise)**.6;
+    halo(c,0,y,107,'#ffcf72cf');
+    for(let i=0;i<94;i++){
+      const s=i/94,a=rise*tau*2.3-s*4.7;
+      const x=(77-46*rise+10*Math.cos(i*17))*Math.cos(a);
+      const z=y+26*rise+39*s+14*Math.sin(a)+9*Math.sin(i*12);
+      dot(c,x,z,2.8*(1-s),'#fff8c8');
+      if(!(i%9))glint(c,x,z,8*(1-s));
+    }
+    c.restore();
+  }
+  const flash=Math.sin(Math.PI*ease((elapsed-2.87)/.78));
+  if(flash>0){halo(c,8,-78,65*flash,'#ffe9959c');glint(c,8,-78,24*flash)}
+}
+function pageant(c,t,wind,opening,age){
+  const {cx,cy,unit,sky,front,blooms,left,top,bottom,right}=theatre;
+  const tint=['#ffb558','#ff9476','#efb3ff','#ffc681'][selected.king];
+  c.save();c.translate(cx,cy);c.scale(unit,unit);
+  c.drawImage(sky,left,top,w/unit,h/unit);
+  // Start as the moon comes into view. Deep links begin on the first frame.
+  if(theatre.cue==null && opening>=.36 && destination==='king')theatre.cue=t;
+  const elapsed=still?10:theatre.cue==null?0:Math.max(0,t-theatre.cue);
+  dragonFlight(c,t,elapsed,tint,wind);
+  c.drawImage(theatre.lagoon,left,top,w/unit,h/unit);
   for(let i=0;i<80;i++){
     const x=(i*.618%1-.5)*940+18*Math.sin(i+t*.32);
     const y=94-((i*i*.3721+t*.016)%1)*565;
@@ -2894,47 +3084,7 @@ function pageant(c,t,wind,opening,age){
     c.fillStyle=j%3?'#ffda8052':'#ffca99a6';
     c.fillRect(x,94+s*96+Math.sin(j*3+t)*1.45,2+8*s,1);
   }
-  for(const side of [-1,1]){
-    c.save();c.scale(side,1);
-    c.translate(126,170);
-    c.rotate(-.5+.06*Math.sin(t*.62+side));
-    motif(c,'M-4 0 L-66 -453 L48 -453 L4 0Z',silk(c,0,0,0,-450,tint+'7c','#ffbf7a28','#ffeaac00'));
-    c.restore();
-  }
-  c.save();c.translate(0,80*(1-opening));
-  // Steps curve out over the lagoon, extending into a runway.
-  for(let i=3;i>=0;i--){
-    const rx=133+i*11,y=157+i*12;
-    oval(c,0,y+9,rx,23,'#140b24');
-    oval(c,0,y+4,rx,23,'#cc7041');
-    oval(c,0,y,rx,23,silk(c,-rx,0,rx,0,'#321231','#bc5549','#f6955f','#802737','#22132a'));
-  }
-  motif(c,'M-73 178 L73 178 L264 '+bottom+' L-264 '+bottom+'Z',silk(c,0,175,0,bottom,'#a83841','#5f1832','#1c1029'));
-  for(const side of [-1,1]){
-    c.save();c.scale(side,1);
-    motif(c,'M70 179 L256 '+bottom,null,'#e69c61',2);
-    for(let j=0;j<22;j++){
-      const a=j*.055+.47,x=139*Math.sin(a),y=158+23*Math.cos(a);
-      if(x>75){dot(c,x,y,1.8,'#fff4b8');halo(c,x,y,7,tint+'a9')}
-    }
-    for(let i=0;i<13;i++){
-      const q=(i/13)**1.5;
-      const x=79+188*q,y=189+(bottom-189)*q;
-      dot(c,x,y,2+q*3,'#ffeb9b');halo(c,x,y,13+15*q,tint+'8c');
-    }
-    c.restore();
-  }
-  c.save();
-  c.clip(new Path2D('M-67 184 L67 184 L234 '+bottom+' L-234 '+bottom+'Z'));
-  c.globalAlpha=.09;
-  for(let i=0;i<48;i++){
-    c.strokeStyle=i%2?'#ffad6b':'#08062c';c.lineWidth=1+Math.sin(i*64)*.7;c.beginPath();
-    c.moveTo(i*3-72,180);c.lineTo((i*3-72)*3,bottom);c.stroke();
-  }
-  c.restore();
-  softShadow(c,0,159,59,8,.89);
-  kingOnStage(c,t,wind);
-  c.restore();
+  formStage(c,t,wind,elapsed,tint,bottom);
   // The branch arrives before the butterfly. Its tip stays on the same pixel.
   c.drawImage(front,left,top,w/unit,h/unit);
   c.save();c.translate(68,226);
@@ -3495,7 +3645,8 @@ function draw(now){
     if(document.body.classList.contains('entering'))document.body.classList.toggle('entering',false);
     if(t>=blendTime)entering=false;
   }
-  const resting=!moving && t>4.3;
+  const inFlight=scene==='king' && (theatre.cue==null || t-theatre.cue<3.7);
+  const resting=!moving && !inFlight && t>4.3;
   if(!still && resting && now-lastPaint<32)return;
   lastPaint=now;
   advance(t);
@@ -3549,6 +3700,7 @@ function draw(now){
     festival(t,wind,pan,scene==='ace'?t-arrival:-1);
     ctx.restore();
   }
+  if(theatre && pan*royal===0)theatre.cue=null;
   if(pan*royal>0){
     const k=pan*royal,age=scene==='king'?t-arrival:-1;
     if(k===1)pageant(ctx,t,wind,k,age);
@@ -3622,6 +3774,7 @@ function play(reduced=false,entryTime){
   else frame=requestAnimationFrame(draw);
 }
 function setup(entryTime){
+  const elapsed=theatre?.cue==null?null:(performance.now()-start)/1000-theatre.cue;
   seed=32;
   const ratio=Math.min(devicePixelRatio,2,2200/Math.max(canvas.clientWidth,canvas.clientHeight));
   w=canvas.width=canvas.clientWidth*ratio;h=canvas.height=canvas.clientHeight*ratio;
@@ -3641,6 +3794,7 @@ function setup(entryTime){
   prepareView(destination);
   toggleMenu(false);
   play(motion.matches,entryTime);
+  if(theatre && elapsed!==null)theatre.cue=6-elapsed;
 }
 document.querySelector('#replay').onclick=()=>play(motion.matches,performance.now());
 let hiddenAt;
