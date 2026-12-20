@@ -235,6 +235,17 @@ body.away .controls{width:auto}
 #extras :is(textarea,select,button){background:#17122d;color:#fff3dd;border:1px solid #f6c49499;border-radius:12px;font:16px Georgia;padding:12px 15px}
 #extras textarea{display:block;width:100%;resize:vertical;line-height:1.5}
 #extras select{width:100%}
+#album-filter{display:block;max-width:100%;width:min(100%,420px);margin-top:20px;padding:11px 14px;
+  background:#17122d;color:#fff3dd;border:1px solid #f6c49499;border-radius:12px;font:16px Georgia;cursor:pointer}
+#album-filter[hidden]{display:none}
+#album-filter:focus-visible{outline:2px solid #ffc185;outline-offset:3px}
+#album-filter:not([hidden]) + #snapshots{margin-top:17px}
+#about.staff:not(.chapter) #snapshots{margin-top:clamp(14px,2svh,22px)}
+#about.staff:not(.chapter) #snapshots button{width:min(28%,13svh)}
+@media(max-height:740px){
+ #about.staff:not(.chapter) .about-page{padding-top:74px}
+ #about.staff:not(.chapter) #snapshots button{width:min(26%,11svh)}
+}
 #extras button{background:#ffdbab;color:#200e28;margin:12px 16px 12px 0;border-radius:25px}
 #extras [role=status]{font:14px/1.5 Arial;color:#ffe6ca}
 @media(max-width:760px),(max-aspect-ratio:1/1){
@@ -362,6 +373,7 @@ if((!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-
       <a class="about-action" href="#contact"><span>Ask about joining</span> <b>↗</b></a>
       <a id="board-link" hidden href="#boards">Past boards →</a>
     </div>
+    <select id="album-filter" aria-label="Choose a photo album" hidden></select>
     <div id="snapshots" hidden></div>
     <div id="related" hidden></div>
   </div>
@@ -1400,7 +1412,7 @@ const chapters={
  graduation:['staff','Graduation','Vietnamese Graduation','Celebrate the graduating class and the families, friends, and mentors who helped them get here. Graduating soon? Ask staff about participating or bringing guests.','Contact the team','#contact',['events','photo-albums','staff']],
  virtual:['about','Virtual Events','From the archive','When in-person gatherings paused during the pandemic, VSA members kept meeting online. See how club life changed and watch a student film from that year.','Explore VSA online','#online',['events','photo-albums']],
  history:['about','Our History','UCSB VSA · Est. 1997','Many Vietnamese students entering American universities after 1975 were the first in their families to navigate college here. Students found one another on campus and began forming associations like ours.','Read the club history','#timeline',['about','black-april','press']],
- 'photo-albums':['staff','Photo Albums','The photo archive','Looking for your first group picture? The club organizes its albums by academic year and quarter. Start with the year you joined, then choose fall, winter, or spring.','Browse the albums','#albums',['ace-pickup','culture-night','events']],
+ 'photo-albums':['staff','Photo Albums','The photo archive','From the first fall meeting to the ACE family reveal, find your favorite moments by event. Open a photo to see the full frame, then swipe or use the arrows to browse.','Older albums','#albums',['ace-pickup','culture-night','events']],
  press:['about','Press','In the news','Read campus coverage of Black April and a student perspective on the 19th Vietnamese Culture Night. For an interview or a question about a story, reach out to the team.','Read the coverage','#articles',['black-april','culture-night','contact']],
  contact:['staff','Contact Us','Connect with UCSB VSA','New to VSA? Ask when the next general meeting is. For a specific program, include its name so staff can direct your question. You can draft a message here to share with staff on Instagram.','Write a message','#message',['staff','programs','events']]
 };
@@ -1860,7 +1872,7 @@ const collections={
  ['Chúc Tết','Wish a friend a happy new year with “Chúc mừng năm mới!” Add a wish for good health or good luck with their studies.'],
  ['Lì xì','Red envelopes hold lucky money. The blessing that goes with the envelope is part of the gift.'],
  ['Hoa mai','The yellow blossoms on our home page recall the flowering branches that brighten homes in southern Vietnam at Tết.']]],
- trips:['retreats','Retreat Archive','Browse the seasons and revisit a winter trip through the club’s photos.',[
+ trips:['retreats','Retreat Archive','Take a look at the beach games from Fall Retreat or revisit the winter trip on Flickr.',[
  ['Fall','Fall and spring retreats joined the club calendar in 2014. Fall gives new members time to get to know people outside a meeting.'],
  ['Winter','Winter retreat · 2023 ↗',photos[3]],
  ['Spring','Spring brings one more chance to spend time with graduating friends before the end of the year.']]],
@@ -1881,7 +1893,7 @@ const collections={
  ['2009–10','The Mid-Autumn Festival and the mentorship program join the calendar.'],
  ['2013–14','High school outreach returns, and retreats expand to fall and spring.'],
  ['2020','Phở Night returns. Later, the association moves its activities online.']]],
- albums:['photo-albums','Album Library','Select a quarter to open the club’s shared photos in Google Drive, or visit the retreat album on Flickr.',photos.map((url,i)=>[i===3?'2023':'2024–25',['Fall ↗','Winter ↗','Spring ↗','Winter retreat ↗'][i],url])],
+ albums:['photo-albums','Album Library','Browse earlier photos by quarter on Google Drive or revisit the winter retreat on Flickr.',photos.map((url,i)=>[i===3?'2023':'2024–25',['Fall ↗','Winter ↗','Spring ↗','Winter retreat ↗'][i],url])],
  articles:['press','Press Archive','Stories from campus publications. Each article opens at its publisher.',news.map((url,i)=>[['Daily Nexus','Her Campus','The Bottom Line','The Bottom Line','Daily Nexus'][i],['Fifty years since the fall of Sài Gòn','Chris Tsao on producing Culture Night','What home meant at the 20th VCN','Introducing high schoolers to college','A benefit performance in 2004'][i]+' ↗',url])],
  message:['contact','Write to VSA','Write a note, copy it, then paste it into a direct message to @ucsbvsa on Instagram. Only you can send it.',[]],
  pageants:['pho-king','Past Pageants','Explore the themes from 2011 through 2026.',themes],
@@ -1893,19 +1905,89 @@ const collections={
  boards:['staff','Past Boards','Choose an academic year to see the published roster. Some years are incomplete.',[]]
 };
 // Files are hosted alongside the site. Gallery images are only requested on arrival.
+// Each photo is stored once. Program pages and the album picker share captions.
+const eventAlbums={
+  "ACE Pickup": [
+    ["ace-blaze","The Blaze family poses behind its new member"],
+    ["ace-curtain","Waiting for the family reveal"],
+    ["ace-gift","A welcome basket for a new Little"],
+    ["ace-family","A family portrait after the reveal"]
+  ],
+  "Ice Cream Social": [
+    ["social-lawn","A group photo under the trees"],
+    ["social-friends","New friends on the lawn"]
+  ],
+  "Fall Retreat": [
+    ["retreat-cheer","Hands up at the beach"],
+    ["retreat-games","Playing games by the water"],
+    ["retreat-shore","Lining up along the shore"]
+  ],
+  "Fall GM #1": [
+    ["meeting-icebreaker","Trading introductions in the lecture hall"],
+    ["meeting-hall","A view from the front of the room"],
+    ["meeting-friends","Three friends between activities"]
+  ],
+  "Fall GM #2": [
+    ["meeting-costumes","A group in matching costumes"],
+    ["meeting-interns","Introducing the new interns"]
+  ],
+  "Sports Day": [
+    ["sports-volleyball","A jump at the volleyball net"],
+    ["sports-picnic","A picnic on the sidelines"]
+  ],
+  "Interns": [
+    ["interns-steps","The team on the steps at golden hour"],
+    ["interns-sky","A group pose against the blue sky"]
+  ],
+  "Staff": [
+    ["staff-palms","A sunset portrait on a palm-lined street"],
+    ["staff-woodstocks","Friends at Woodstock’s Pizza, on film"],
+    ["staff-table","Around the table at Woodstock’s"]
+  ],
+  "V-Grad 2026": [
+    ["vgrad-friends","Celebrating with friends under the flowers"],
+    ["vgrad-banquet","A speaker at the Vietnamese Graduation Banquet"]
+  ],
+  "Winter Formal": [
+    ["formal","Three friends posing under the trees"]
+  ],
+  "Finding Yêu": [
+    ["finding-yeu","A timed challenge on stage"]
+  ]
+};
+const highlights=Object.entries(eventAlbums).flatMap(([event,shots])=>
+ shots.map(([key,caption])=>[key,event+' · '+caption]));
+const byPhoto=new Map(highlights.map(photo=>[photo[0],photo]));
+const feature=(...keys)=>keys.map(key=>byPhoto.get(key));
+const galleryOrder=feature('ace-blaze','retreat-cheer','meeting-costumes','social-lawn','sports-volleyball','staff-palms','interns-steps','formal','finding-yeu','vgrad-friends');
 const memories={
- about:[['photo-albums3','VSA members gathered on the lawn'],['photo-albums2','Inside a general meeting'],['photo-albums1','A VSA family portrait']],
- ace:[['ace-pickup2','The moment of the ACE reveal'],['ace-pickup0','A green banner at Pickup'],['ace-pickup1','Meeting the family behind the blue banner'],['ace-pickup3','Together on Pickup day']],
+ about:feature('social-lawn','meeting-icebreaker','retreat-cheer','meeting-hall','social-friends','meeting-friends'),
+ ace:feature('ace-blaze','ace-curtain','ace-gift','ace-family'),
+ staff:feature('staff-palms','staff-woodstocks','staff-table'),
+ events:feature('sports-volleyball','formal','finding-yeu','sports-picnic','meeting-costumes','social-friends','retreat-games','vgrad-friends'),
+ graduation:feature('vgrad-friends','vgrad-banquet'),
+ retreats:feature('retreat-cheer','retreat-games','retreat-shore'),
+ internship:feature('interns-steps','meeting-interns','interns-sky'),
+ 'photo-albums':[...galleryOrder,...highlights.filter(row=>!galleryOrder.includes(row))],
+ albums:[["photo-albums3","Together on the lawn"],["photo-albums2","Before the meeting starts"],["photo-albums1","VSA family portrait"],["ace-pickup2","The moment of the ACE reveal"],["ace-pickup0","A green banner at Pickup"],["ace-pickup1","Meeting the family behind the blue banner"],["ace-pickup3","Together on Pickup day"],["retreats0","Fall retreat · A group portrait under the trees"],["retreats1","Winter retreat · A cabin full of friends"],["retreats2","Spring retreat · By the coast"],["internshipx0","Interns by the campus bridge"],["internship0","A past intern class"],["ace-pickup4","A family photo on campus"],["photo-albums0","VSA meeting in a lecture hall"]],
  'pho-king':[['pho-king0','A contestant takes the spotlight'],['pho-kingx1','Supporters cheer from the audience'],['pho-kingx5','A performance on the Phở King stage'],['pho-kingx2','Introducing the hosts'],['pho-kingx3','At the microphone']],
  'culture-night':[['show0','The Road Home · 2018'],['show1','As I Am · 2017'],['show2','Across Generations · 2015']],
- retreats:[['retreats0','Fall retreat · A group portrait under the trees'],['retreats1','Winter retreat · A cabin full of friends'],['retreats2','Spring retreat · By the coast']],
  voice:[['voice0','Welcoming students to V.O.I.C.E.'],['voicex0','Gathering on campus'],['voicex1','A small group discussion']],
- internship:[['internshipx0','Interns by the campus bridge'],['internship0','A past intern class']],
  'mid-autumn':[['mid-autumn-festival0','A festival booth on the lawn'],['mid-autumn-festivalx0','Friends at Trung Thu'],['mid-autumn-festivalx2','Outdoor festival games']],
- 'photo-albums':[['ace-pickup4','A family photo on campus'],['photo-albums0','VSA meeting in a lecture hall'],['photo-albums2','Before the meeting starts'],['photo-albums1','VSA family portrait'],['photo-albums3','Together on the lawn']],
  boards:['2025–2026','2024–2025','2023–2024','2022–2023'].map((year,i)=>['staff'+i,year+' · UCSB VSA staff'])
 };
 const photoFiles={"ace-pickup0": "photos/ace-pickup0.jpg", "ace-pickup1": "photos/ace-pickup1.jpg", "ace-pickup2": "photos/ace-pickup2.jpg", "ace-pickup3": "photos/ace-pickup3.jpg", "ace-pickup4": "photos/ace-pickup4.jpg", "internship0": "photos/internship0.jpg", "internshipx0": "photos/internshipx0.jpg", "mid-autumn-festival0": "photos/mid-autumn-festival0.jpg", "mid-autumn-festivalx0": "photos/mid-autumn-festivalx0.jpg", "mid-autumn-festivalx2": "photos/mid-autumn-festivalx2.jpg", "pho-king0": "photos/pho-king0.jpg", "pho-kingx1": "photos/pho-kingx1.jpg", "pho-kingx2": "photos/pho-kingx2.jpg", "pho-kingx3": "photos/pho-kingx3.jpg", "pho-kingx5": "photos/pho-kingx5.jpg", "photo-albums0": "photos/photo-albums0.jpg", "photo-albums1": "photos/photo-albums1.jpg", "photo-albums2": "photos/photo-albums2.jpg", "photo-albums3": "photos/photo-albums3.jpg", "retreats0": "photos/retreats0.jpg", "retreats1": "photos/retreats1.jpg", "retreats2": "photos/retreats2.jpg", "show0": "photos/show0.png", "show1": "photos/show1.jpg", "show2": "photos/show2.jpg", "staff0": "photos/staff0.png", "staff1": "photos/staff1.jpg", "staff2": "photos/staff2.jpg", "staff3": "photos/staff3.jpg", "voice0": "photos/voice0.jpg", "voicex0": "photos/voicex0.jpg", "voicex1": "photos/voicex1.jpg"};
+const thumbnailFiles={};
+for(const [key] of highlights){
+ photoFiles[key]='photos/historian/'+key+'.webp';
+ thumbnailFiles[key]='photos/historian/'+key+'-sm.webp';
+}
+const albumFilter=document.getElementById('album-filter');
+albumFilter.add(new Option('All highlights ('+highlights.length+')',''));
+for(const [name,shots] of Object.entries(eventAlbums)){
+ albumFilter.add(new Option(name+' ('+shots.length+')',name));
+}
+albumFilter.onchange=()=>showPhotos('photo-albums',null,albumFilter.value);
 const viewer=document.getElementById('viewer'),stripBox=document.getElementById('snapshots');
 const fullPhoto=document.getElementById('full-photo'),notePhoto=document.getElementById('photo-note');
 const prevPhoto=document.getElementById('previous-photo'),nextPhoto=document.getElementById('next-photo');
@@ -1916,10 +1998,12 @@ function setPhoto(i){
  fullPhoto.alt=label;fullPhoto.src=photoFiles[key];
  notePhoto.textContent=(photoIndex+1)+' / '+album.length+'　'+label;
 }
-function showPhotos(id,year){
+function showPhotos(id,year,eventName=''){
  stripBox.replaceChildren();
- const group=({'ace-pickup':'ace',shows:'culture-night',trips:'retreats',albums:'photo-albums',conference:'voice'})[id]||id;
- album=memories[group]||[];
+ const group=({'ace-pickup':'ace',shows:'culture-night',trips:'retreats',conference:'voice'})[id]||id;
+ albumFilter.hidden=group!=='photo-albums';
+ albumFilter.value=eventName;
+ album=eventName?eventAlbums[eventName].map(([key])=>byPhoto.get(key)):memories[group]||[];
  if(group==='boards')album=album.filter(([,name])=>name.startsWith(year+' '));
  stripBox.hidden=!album.length;
  if(stripBox.hidden)return;
@@ -1930,7 +2014,7 @@ function showPhotos(id,year){
    const button=document.createElement('button'),img=document.createElement('img');
    button.setAttribute('aria-label','Enlarge '+noun+' · '+label);
    button.setAttribute('aria-haspopup','dialog');
-   img.alt=label;img.decoding='async';img.src=photoFiles[key];
+   img.alt=label;img.decoding='async';img.src=thumbnailFiles[key]||photoFiles[key];
    button.append(img);
    if(i===2&&album.length>3)button.append(element('span','+'+(album.length-3)));
    button.onclick=()=>{
@@ -2150,7 +2234,9 @@ function showTopic(index){
     [description.textContent,actionLabel.textContent,action.href]=programs[index];
   }
   showListings(index);
-  showPhotos(scene==='about'?['about','ace','pho-king','culture-night'][index]:activeHash.slice(1));
+  const photoGroup=scene==='about'?['about','ace','pho-king','culture-night'][index]:
+    scene==='staff' && index===3?'internship':activeHash.slice(1);
+  showPhotos(photoGroup);
   action.querySelector('b').textContent=routes[action.hash]?'→':'↗';
 }
 topics.forEach((button,i)=>button.onclick=()=>{
@@ -2201,7 +2287,7 @@ function displayPage(){
     about.classList.toggle('chapter',!!chapter);
     related.hidden=!chapter;
     const pageId=activeHash.slice(1);
-    related.before(stripBox);
+    related.before(albumFilter,stripBox);
     showPhotos(pageId);
     renderCollection(pageId);
     if(chapter)showChapter(chapter);
